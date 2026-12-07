@@ -1,6 +1,8 @@
 import { AuthSignupForm } from "@/components/auth-forms";
 import { PageIntro } from "@/components/page-intro";
-import { getAccess, isStaff } from "@/lib/auth-access";
+import { getAccess } from "@/lib/auth-access";
+import { afterAuthPath, readMarketplaceMode, resolveMarketplaceMode } from "@/lib/marketplace-account";
+import { getMarketplaceProfile } from "@/lib/marketplace-server";
 import { isLang } from "@/lib/i18n";
 import { pageMeta } from "@/lib/meta";
 import { notFound, redirect } from "next/navigation";
@@ -17,14 +19,24 @@ export function generateMetadata({ params }: { params: Promise<{ lang: string }>
   return pageMeta(params, title, description);
 }
 
-export default async function SignupPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function SignupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ account?: string }>;
+}) {
   const { lang: raw } = await params;
   if (!isLang(raw)) notFound();
   const lang = raw;
+  const account = (await searchParams).account === "seller" ? "seller" : "buyer";
 
   const access = await getAccess();
-  if (isStaff(access)) redirect(`/${lang}/admin/faculty`);
-  if (access.status === "authenticated") redirect(`/${lang}/pending`);
+  if (access.status === "authenticated") {
+    const profile = await getMarketplaceProfile(access.userId);
+    const mode = resolveMarketplaceMode(access, profile, await readMarketplaceMode());
+    redirect(afterAuthPath(lang, null, access, profile, mode));
+  }
 
   return (
     <>
@@ -33,11 +45,11 @@ export default async function SignupPage({ params }: { params: Promise<{ lang: s
         eyebrow={{ en: "Back office", zh: "後台" }}
         title={{ en: "Create an account.", zh: "建立帳號。" }}
         lede={{
-          en: "A new account stays pending until a super admin approves it. It cannot open the back office before that.",
-          zh: "新帳號會先停在待核准，直到超級管理員核准。核准之前不能進入後台。",
+          en: "Choose buyer or seller. The marketplace opens as soon as the account is confirmed. Back-office tools still need a super admin.",
+          zh: "請選擇買家或賣家。帳號確認後即可使用教材市集。後台工具仍需超級管理員核准。",
         }}
       />
-      <AuthSignupForm lang={lang} />
+      <AuthSignupForm lang={lang} accountType={account} />
     </>
   );
 }

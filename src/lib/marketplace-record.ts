@@ -170,9 +170,10 @@ export type CheckoutGroup = {
 
 export function parseCheckout(
   body: unknown,
-): { ok: true; groups: CheckoutGroup[]; profile: SellerProfileInput | null } | { ok: false; error: string } {
+): { ok: true; groups: CheckoutGroup[]; profile: SellerProfileInput | null; idempotencyKey: string | null } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "invalid_request" };
-  const record = body as { display_name?: unknown; phone?: unknown; groups?: unknown };
+  const record = body as { display_name?: unknown; phone?: unknown; groups?: unknown; idempotency_key?: unknown };
+  const idempotencyKey = typeof record.idempotency_key === "string" ? record.idempotency_key.trim() : "";
   const displayName = typeof record.display_name === "string" ? record.display_name.trim() : "";
   const phone = typeof record.phone === "string" ? record.phone.trim() : "";
   if (chars(phone) > 40) return { ok: false, error: "invalid_phone" };
@@ -208,7 +209,7 @@ export function parseCheckout(
     groups.push({ seller_id: sellerId, delivery_mode: row.delivery_mode, items });
   }
   if (seen.size > 20) return { ok: false, error: "invalid_request" };
-  return { ok: true, groups, profile };
+  return { ok: true, groups, profile, idempotencyKey: idempotencyKey || null };
 }
 
 export const orderStatuses = [
@@ -251,6 +252,30 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 export function nextOrderStatus(status: OrderStatus): OrderStatus | null {
   const index = orderStatuses.indexOf(status);
   return orderStatuses[index + 1] ?? null;
+}
+
+export function orderBuyerGuide(status: OrderStatus): Bi {
+  const guides: Record<OrderStatus, Bi> = {
+    placed: { en: "Pay the seller outside the site, then choose I've paid.", zh: "請在網站外付款給賣家，然後按「我已付款」。" },
+    awaiting_payment: { en: "The seller checks the payment next. You do not need to do anything else.", zh: "接下來由賣家核對付款，你不需要再操作。" },
+    payment_confirmed: { en: "The seller will prepare the order.", zh: "賣家會準備出貨。" },
+    ready_to_ship: { en: "The seller is about to hand the order over or ship it.", zh: "賣家即將交貨或寄出。" },
+    shipped: { en: "The order is with the delivery. The seller marks it complete after you receive it.", zh: "商品運送中。你收到後，賣家會標記為完成。" },
+    completed: { en: "This order is finished and stays in your history.", zh: "這筆訂單已完成，會留在紀錄裡。" },
+  };
+  return guides[status];
+}
+
+export function orderSellerGuide(status: OrderStatus): Bi {
+  const guides: Record<OrderStatus, Bi> = {
+    placed: { en: "Wait until the buyer reports payment. Do not skip ahead.", zh: "請等買家回報付款。不要提前跳步。" },
+    awaiting_payment: { en: "Check that the payment arrived, then confirm it.", zh: "確認款項已收到，然後確認付款。" },
+    payment_confirmed: { en: "Pack the order, then mark it ready to ship.", zh: "包裝商品，然後標記為待出貨。" },
+    ready_to_ship: { en: "Hand it over or ship it, then mark it shipped.", zh: "面交或寄出後，標記為已出貨。" },
+    shipped: { en: "When the buyer has the order, mark it completed.", zh: "買家收到後，標記為已完成。" },
+    completed: { en: "This sale is finished. It counts in the selected month's revenue.", zh: "這筆銷售已完成，會計入所選月份的收入。" },
+  };
+  return guides[status];
 }
 
 export function orderStatusLabel(status: OrderStatus): Bi {

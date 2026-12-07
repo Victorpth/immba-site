@@ -5,6 +5,8 @@ import {
   advanceButtonLabel,
   formatTwd,
   nextOrderStatus,
+  orderBuyerGuide,
+  orderSellerGuide,
   orderStatusLabel,
   paymentStatusLabel,
   type MarketplaceOrder,
@@ -145,18 +147,17 @@ function OrderCard({
       </p>
       <p className="mt-1 text-sm font-semibold text-ink">{tx(lang, orderStatusLabel(order.status))}</p>
       <p className="mt-1 text-sm text-muted-foreground">{formatDate(lang, `${created.year}-${created.month}-${created.day}`)}</p>
+      {hint ? <p className="mt-3 text-sm text-muted-foreground">{hint}</p> : null}
       {button ? (
         <button type="button" className={`${primaryButton} mt-4`} disabled={busy} onClick={() => onAdvance(order)}>
           {tx(lang, button)}
         </button>
-      ) : hint ? (
-        <p className="mt-4 text-sm text-muted-foreground">{hint}</p>
       ) : null}
     </article>
   );
 }
 
-export function MarketplaceMe({ lang }: { lang: Lang }) {
+export function MarketplaceMe({ lang, scope = "all" }: { lang: Lang; scope?: "all" | "buyer" | "incoming" | "sales" | "dashboard" }) {
   const [buyerOrders, setBuyerOrders] = useState<MarketplaceOrder[]>([]);
   const [sellerOrders, setSellerOrders] = useState<MarketplaceOrder[]>([]);
   const [month, setMonth] = useState(currentMonth);
@@ -237,12 +238,17 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
     return <p className="site-wrap py-10 text-sm text-muted-foreground">{tx(lang, { en: "Loading orders…", zh: "正在載入訂單…" })}</p>;
   }
 
+  const showBuyer = scope === "all" || scope === "buyer";
+  const showStats = scope === "all" || scope === "dashboard" || scope === "sales";
+  const showIncoming = scope === "all" || scope === "incoming";
+  const showSales = scope === "all" || scope === "sales";
+
   return (
     <div className="site-wrap space-y-12 py-10">
       {error ? <p className="rounded-2xl border border-burgundy/30 bg-cream px-4 py-3 text-sm text-burgundy">{error}</p> : null}
       {notice ? <p className="rounded-2xl border border-border bg-cream px-4 py-3 text-sm text-ink">{notice}</p> : null}
 
-      <section>
+      {showBuyer ? <section>
         <h2 className="text-3xl text-ink">{tx(lang, { en: "My orders", zh: "我的訂單" })}</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           {tx(lang, {
@@ -262,20 +268,16 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
                 partyLabel={{ en: "Seller", zh: "賣家" }}
                 partyName={order.seller_name}
                 action={order.status === "placed" ? "buyer" : null}
-                hint={
-                  order.status === "placed" || order.status === "completed"
-                    ? ""
-                    : tx(lang, { en: "The seller updates the next steps.", zh: "接下來由賣家更新狀態。" })
-                }
+                hint={tx(lang, orderBuyerGuide(order.status))}
                 busy={busyId === order.id}
                 onAdvance={(item) => advance(item, "buyer")}
               />
             ))}
           </div>
         )}
-      </section>
+      </section> : null}
 
-      <section>
+      {showStats ? <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-3xl text-ink">{tx(lang, { en: "Seller dashboard", zh: "賣家看板" })}</h2>
@@ -309,8 +311,9 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
             <p className="mt-2 text-2xl text-ink">{toShip.length}</p>
           </article>
         </div>
-      </section>
+      </section> : null}
 
+      {showIncoming ? <>
       <section>
         <h2 className="text-2xl text-ink">{tx(lang, { en: "Pending payments", zh: "待確認付款" })}</h2>
         {paymentQueue.length === 0 ? (
@@ -325,11 +328,7 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
                 partyLabel={{ en: "Buyer", zh: "買家" }}
                 partyName={order.buyer_name}
                 action={order.status === "awaiting_payment" ? "seller" : null}
-                hint={
-                  order.status === "placed"
-                    ? tx(lang, { en: "The buyer has not reported payment yet.", zh: "買家尚未回報付款。" })
-                    : ""
-                }
+                hint={tx(lang, orderSellerGuide(order.status))}
                 busy={busyId === order.id}
                 onAdvance={(item) => advance(item, "seller")}
               />
@@ -355,7 +354,7 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
                 partyLabel={{ en: "Buyer", zh: "買家" }}
                 partyName={order.buyer_name}
                 action="seller"
-                hint=""
+                hint={tx(lang, orderSellerGuide(order.status))}
                 busy={busyId === order.id}
                 onAdvance={(item) => advance(item, "seller")}
               />
@@ -363,8 +362,9 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
           </div>
         )}
       </section>
+      </> : null}
 
-      <section>
+      {showSales ? <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl text-ink">{tx(lang, { en: "Completed orders", zh: "已完成的訂單" })}</h2>
@@ -388,14 +388,14 @@ export function MarketplaceMe({ lang }: { lang: Lang }) {
                 partyLabel={{ en: "Buyer", zh: "買家" }}
                 partyName={order.buyer_name}
                 action={null}
-                hint=""
+                hint={tx(lang, orderSellerGuide(order.status))}
                 busy={false}
                 onAdvance={() => undefined}
               />
             ))}
           </div>
         )}
-      </section>
+      </section> : null}
     </div>
   );
 }

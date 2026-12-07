@@ -35,6 +35,7 @@ const errorText: Record<string, { en: string; zh: string }> = {
   not_found: { en: "That listing is not yours, or it no longer exists.", zh: "這不是你的刊登，或刊登已不存在。" },
   invalid_request: { en: "Check the form and try again.", zh: "請檢查表單後再試一次。" },
   save_failed: { en: "The listing could not be saved.", zh: "刊登無法儲存。" },
+  seller_required: { en: "This account can buy, but it cannot sell. Sign in with a seller account.", zh: "這個帳號可以購買，但不能出售。請改用賣家帳號登入。" },
 };
 
 const photoTypes = ["image/jpeg", "image/png", "image/webp"];

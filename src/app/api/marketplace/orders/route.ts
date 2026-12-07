@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
   try {
-    const saved = await placeMarketplaceOrders(access.userId, parsed.profile, parsed.groups);
+    const saved = await placeMarketplaceOrders(access.userId, parsed.profile, parsed.groups, parsed.idempotencyKey);
     if (!saved.ok) return Response.json({ error: saved.error }, { status: saved.status });
     return Response.json(saved.value);
   } catch {

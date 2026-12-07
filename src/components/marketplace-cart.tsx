@@ -17,6 +17,8 @@ const fieldClass =
 const errorText: Record<string, { en: string; zh: string }> = {
   unauthorized: { en: "Sign in again to place the order.", zh: "請重新登入後再下單。" },
   cannot_buy_own_listing: { en: "You cannot buy your own listing. Remove it from the cart.", zh: "不能購買自己的刊登，請先從購物車移除。" },
+  buyer_required: { en: "This seller account cannot buy yet. Use the button on this page to add buying.", zh: "這個賣家帳號還不能購買。請使用本頁的按鈕開啟購買。" },
+  order_in_progress: { en: "This order is already being placed. Wait, then check My orders before trying again.", zh: "這筆訂單正在成立。請稍候，並先到「我的訂單」確認，再試一次。" },
   buyer_not_allowed: { en: "This account cannot place an order.", zh: "此帳號不能下單。" },
   seller_not_allowed: { en: "That seller cannot take an order.", zh: "這位賣家目前不能接單。" },
   invalid_delivery: { en: "Choose pickup or home delivery.", zh: "請選擇面交或宅配。" },
@@ -132,9 +134,13 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
     setPlacing(true);
     setError("");
     setNotice("");
+    const storedKey = sessionStorage.getItem("immba-checkout-key");
+    const idempotencyKey = storedKey && storedKey.length > 10 ? storedKey : crypto.randomUUID();
+    sessionStorage.setItem("immba-checkout-key", idempotencyKey);
     const payload = {
       display_name: displayName,
       phone,
+      idempotency_key: idempotencyKey,
       groups: groups
         .filter((group) => group.sellerId !== userId)
         .map((group) => ({
@@ -183,6 +189,7 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
       writeCart(next);
       const failed = body?.failed ?? [];
       const placedCount = body?.placed?.length ?? 0;
+      if (!failed.length) sessionStorage.removeItem("immba-checkout-key");
       setNotice(
         failed.length
           ? tx(lang, {
@@ -233,6 +240,15 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
                         {available < 1 ? (
                           <p className="mt-2 text-sm text-burgundy">{message(lang, line.quote.status === "active" ? "insufficient_stock" : "listing_not_available")}</p>
                         ) : (
+                          <>
+                          {line.quantity > available ? (
+                            <p className="mt-2 text-sm text-burgundy">
+                              {tx(lang, {
+                                en: `Only ${available} left. The quantity is kept at the stock.`,
+                                zh: `只剩 ${available} 件。數量已改為庫存上限。`,
+                              })}
+                            </p>
+                          ) : null}
                           <div className="mt-2 flex items-center gap-2">
                             <button type="button" className={stepButton} disabled={shown <= 1} onClick={() => updateQuantity(line.quote.id, shown - 1)} aria-label={tx(lang, { en: "Decrease quantity", zh: "減少數量" })}>
                               −
@@ -242,6 +258,7 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
                               +
                             </button>
                           </div>
+                          </>
                         )}
                         <button type="button" className="mt-2 text-sm text-ink underline underline-offset-4" onClick={() => removeLine(line.quote.id)}>
                           {tx(lang, { en: "Remove", zh: "移除" })}

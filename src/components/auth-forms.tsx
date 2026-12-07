@@ -17,7 +17,15 @@ const copy: Record<string, { en: string; zh: string }> = {
   weak_password: { en: "Use a password of at least 8 characters.", zh: "密碼至少需要 8 個字元。" },
   password_mismatch: { en: "The two passwords do not match.", zh: "兩次輸入的密碼不相同。" },
   auth_failed: { en: "The request could not be completed. Try again.", zh: "這次無法完成，請再試一次。" },
-  check_email: { en: "Check your email to confirm the account. It stays pending until a super admin approves it.", zh: "請到信箱確認帳號。帳號會先保持待核准，直到超級管理員核准。" },
+  check_email: {
+    en: "Check your email and open the confirmation link. The marketplace account is ready after that. Back-office tools still wait for a super admin.",
+    zh: "請到信箱打開確認連結。確認後教材市集即可使用。後台工具仍需超級管理員核准。",
+  },
+  email_taken: { en: "That email is already used. Sign in, or reset the password.", zh: "這個電子郵件已經有人使用。請登入，或重設密碼。" },
+  rate_limited: { en: "Too many emails were sent. Wait a little, then try again.", zh: "寄出的信太多了。請稍候再試。" },
+  email_unconfirmed: { en: "Confirm the email before signing in. Open the link we sent, or request a new one.", zh: "登入前請先確認電子郵件。請打開我們寄出的連結，或重新取得。" },
+  account_type_required: { en: "Choose buyer or seller.", zh: "請選擇買家或賣家。" },
+  display_name_required: { en: "Enter the name other people will see.", zh: "請輸入其他人會看到的名稱。" },
   reset_sent: { en: "If that email has an account, a reset link is on its way.", zh: "如果這個信箱已有帳號，重設連結已經寄出。" },
   reset_session: { en: "Open the reset link from your email, then choose a new password.", zh: "請先打開信裡的重設連結，再設定新密碼。" },
   callback_failed: { en: "That sign-in link has expired. Request a new one.", zh: "這個連結已失效，請重新取得。" },
@@ -134,18 +142,34 @@ function PasswordField({
   );
 }
 
-export function AuthSignupForm({ lang }: { lang: Lang }) {
+export function AuthSignupForm({ lang, accountType = "buyer" }: { lang: Lang; accountType?: "buyer" | "seller" }) {
   const [state, action, pending] = useActionState(signUp, {});
   const text = notice(lang, state);
   return (
     <form action={action}>
       <div className="site-wrap max-w-xl py-14">
         <input type="hidden" name="lang" value={lang} />
-        <label className="block text-sm font-semibold text-ink">
+        <fieldset className="grid gap-2 text-sm text-ink">
+          <legend className="font-semibold">{tx(lang, { en: "I am", zh: "我是" })}</legend>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="account_type" value="buyer" required defaultChecked={accountType !== "seller"} />
+            {tx(lang, { en: "I am a buyer", zh: "我是買家" })}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="account_type" value="seller" required defaultChecked={accountType === "seller"} />
+            {tx(lang, { en: "I am a seller", zh: "我是賣家" })}
+          </label>
+        </fieldset>
+        <label className="mt-4 block text-sm font-semibold text-ink">
+          {tx(lang, { en: "Display name", zh: "顯示名稱" })}
+          <input name="display_name" type="text" autoComplete="nickname" required maxLength={200} className={fieldClass} />
+        </label>
+        <label className="mt-4 block text-sm font-semibold text-ink">
           {tx(lang, { en: "Email", zh: "電子郵件" })}
           <input name="email" type="email" autoComplete="email" required className={fieldClass} />
         </label>
         <PasswordField lang={lang} name="password" label={{ en: "Password", zh: "密碼" }} autoComplete="new-password" />
+        <p className="mt-2 text-sm text-muted-foreground">{tx(lang, { en: "At least 8 characters.", zh: "至少 8 個字元。" })}</p>
         <PasswordField
           lang={lang}
           name="password_confirm"

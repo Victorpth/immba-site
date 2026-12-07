@@ -1,12 +1,13 @@
+import { MarketplaceDenied } from "@/components/marketplace-denied";
 import { MarketplaceListingForm } from "@/components/marketplace-listing-form";
 import { PageIntro } from "@/components/page-intro";
-import { ActionLink } from "@/components/site-links";
 import { getAccess } from "@/lib/auth-access";
-import { tx, isLang, withLang } from "@/lib/i18n";
+import { isLang } from "@/lib/i18n";
+import { canSell } from "@/lib/marketplace-account";
 import { isListingId } from "@/lib/marketplace-record";
-import { getListing } from "@/lib/marketplace-server";
+import { getListing, getMarketplaceProfile } from "@/lib/marketplace-server";
 import { pageMeta } from "@/lib/meta";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 const title = { en: "Edit listing", zh: "編輯刊登" };
 const description = {
@@ -27,26 +28,13 @@ export default async function EditListingPage({ params }: { params: Promise<{ la
   const access = await getAccess();
 
   if (access.status !== "authenticated") {
-    return (
-      <>
-        <PageIntro
-          lang={lang}
-          eyebrow={{ en: "Marketplace", zh: "教材市集" }}
-          title={{ en: "Sign in to edit.", zh: "登入後才能編輯。" }}
-          lede={{
-            en: "Sign in with the account that published this listing, then open it again.",
-            zh: "請用刊登這則教材的帳號登入，然後重新開啟。",
-          }}
-        />
-        <section className="site-wrap py-14">
-          <ActionLink href={withLang(lang, "/login")}>{tx(lang, { en: "Sign in", zh: "登入" })}</ActionLink>
-        </section>
-      </>
-    );
+    redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/marketplace/${id}/edit`)}`);
   }
 
   const listing = await getListing(id);
-  if (!listing || listing.seller_id !== access.userId) notFound();
+  if (!listing) notFound();
+  const profile = await getMarketplaceProfile(access.userId);
+  if (!canSell(profile) || listing.seller_id !== access.userId) return <MarketplaceDenied lang={lang} kind="owner" />;
 
   return (
     <>

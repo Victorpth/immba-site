@@ -6,8 +6,8 @@ import { notFound } from "next/navigation";
 
 const title = { en: "Forgot password", zh: "忘記密碼" };
 const description = {
-  en: "Request a link to reset the back-office password.",
-  zh: "取得重設後台密碼的連結。",
+  en: "Request a link to reset the password.",
+  zh: "取得重設密碼的連結。",
 };
 
 export function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {

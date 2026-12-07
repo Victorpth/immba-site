@@ -1,6 +1,10 @@
 import { MarketplaceCart } from "@/components/marketplace-cart";
 import { PageIntro } from "@/components/page-intro";
-import { isLang } from "@/lib/i18n";
+import { getAccess } from "@/lib/auth-access";
+import { isLang, tx } from "@/lib/i18n";
+import { enableMarketplaceBuying } from "@/lib/marketplace-actions";
+import { canBuy } from "@/lib/marketplace-account";
+import { getMarketplaceProfile } from "@/lib/marketplace-server";
 import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
 
@@ -19,6 +23,9 @@ export function generateMetadata({ params }: { params: Promise<{ lang: string }>
 export default async function CartPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: raw } = await params;
   if (!isLang(raw)) notFound();
+  const access = await getAccess();
+  const profile = access.status === "authenticated" ? await getMarketplaceProfile(access.userId) : null;
+  const sellerOnly = Boolean(profile && !canBuy(profile));
 
   return (
     <>
@@ -31,7 +38,24 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
           zh: "面交免費。宅配 80 元。每位賣家各自成立一筆訂單。",
         }}
       />
-      <MarketplaceCart lang={raw} />
+      {sellerOnly ? (
+        <section className="site-wrap max-w-3xl py-14">
+          <p className="text-sm text-ink">
+            {tx(raw, {
+              en: "This account sells. It cannot use the cart until you add buying. That changes the role to both, and only happens if you choose it here.",
+              zh: "這個帳號是賣家。要先開啟購買才能使用購物車。按下後角色會變成買賣皆可，而且只有你在這裡選擇才會變更。",
+            })}
+          </p>
+          <form action={enableMarketplaceBuying} className="mt-4">
+            <input type="hidden" name="lang" value={raw} />
+            <button type="submit" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+              {tx(raw, { en: "Add buying to this account", zh: "為此帳號開啟購買" })}
+            </button>
+          </form>
+        </section>
+      ) : (
+        <MarketplaceCart lang={raw} />
+      )}
     </>
   );
 }

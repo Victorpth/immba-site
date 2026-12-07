@@ -125,6 +125,92 @@ export async function getMarketplaceProfile(userId: string): Promise<Marketplace
   return { user_id: id, display_name: displayName, role };
 }
 
+export async function createMarketplaceAccount(userId: string, displayName: string, role: "buyer" | "seller") {
+  const supabase = createSupabaseServer();
+  const { error } = await supabase.from("marketplace_profiles").insert({
+    user_id: userId,
+    display_name: displayName,
+    role,
+  });
+  if (error?.code === "23505") return { ok: true as const };
+  if (error) return { ok: false as const, error: "save_failed" };
+  return { ok: true as const };
+}
+
+export async function grantBuyerRole(userId: string) {
+  const existing = await getMarketplaceProfile(userId);
+  if (!existing) return { ok: false as const, error: "buyer_required" };
+  if (existing.role === "buyer" || existing.role === "both") return { ok: true as const };
+  const supabase = createSupabaseServer();
+  const { error } = await supabase.from("marketplace_profiles").update({ role: "both" }).eq("user_id", userId).eq("role", "seller");
+  if (error) return { ok: false as const, error: "save_failed" };
+  return { ok: true as const };
+}
+
+const checkoutKeyPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function missingRelation(error: { code?: string; message?: string } | null) {
+  if (!error) return false;
+  const message = error.message ?? "";
+  return error.code === "42P01" || error.code === "PGRST205" || message.includes("schema cache");
+}
+
+async function ordersFromIds(ids: string[]): Promise<PlacedOrder[]> {
+  if (!ids.length) return [];
+  const supabase = createSupabaseServer();
+  const { data } = await supabase.from("orders").select("id, seller_id").in("id", ids);
+  return (data ?? []).flatMap((row) => {
+    const id = asText(row.id);
+    return id ? [{ order_id: id, seller_id: asText(row.seller_id) ?? "" }] : [];
+  });
+}
+
+async function claimCheckout(userId: string, key: string | null) {
+  if (!key || !checkoutKeyPattern.test(key)) return { kind: "skip" as const };
+  const supabase = createSupabaseServer();
+  const existing = await supabase
+    .from("marketplace_checkout_requests")
+    .select("order_ids")
+    .eq("buyer_id", userId)
+    .eq("idempotency_key", key)
+    .maybeSingle();
+  if (missingRelation(existing.error)) return { kind: "skip" as const };
+  if (existing.error) return { kind: "busy" as const };
+  const stored = Array.isArray(existing.data?.order_ids)
+    ? existing.data.order_ids.filter((id): id is string => typeof id === "string")
+    : [];
+  if (stored.length) return { kind: "replay" as const, placed: await ordersFromIds(stored) };
+  if (existing.data) return { kind: "busy" as const };
+  const inserted = await supabase.from("marketplace_checkout_requests").insert({
+    buyer_id: userId,
+    idempotency_key: key,
+    order_ids: [],
+  });
+  if (missingRelation(inserted.error)) return { kind: "skip" as const };
+  if (inserted.error) return { kind: "busy" as const };
+  return { kind: "proceed" as const };
+}
+
+async function finishCheckout(userId: string, key: string | null, orderIds: string[]) {
+  if (!key || !checkoutKeyPattern.test(key)) return;
+  const supabase = createSupabaseServer();
+  if (!orderIds.length) {
+    await supabase.from("marketplace_checkout_requests").delete().eq("buyer_id", userId).eq("idempotency_key", key);
+    return;
+  }
+  await supabase
+    .from("marketplace_checkout_requests")
+    .update({ order_ids: orderIds })
+    .eq("buyer_id", userId)
+    .eq("idempotency_key", key);
+}
+
+async function notifyUser(userId: string | null, kind: string, orderId: string) {
+  if (!userId) return;
+  const supabase = createSupabaseServer();
+  await supabase.from("marketplace_notifications").insert({ user_id: userId, kind, order_id: orderId });
+}
+
 async function ensureSeller(userId: string, profile: SellerProfileInput | null): Promise<Result<true>> {
   const existing = await getMarketplaceProfile(userId);
   const supabase = createSupabaseServer();
@@ -138,23 +224,14 @@ async function ensureSeller(userId: string, profile: SellerProfileInput | null):
     });
     if (error?.code === "23505") {
       const again = await getMarketplaceProfile(userId);
-      if (again?.role === "buyer") {
-        const { error: upgradeError } = await supabase
-          .from("marketplace_profiles")
-          .update({ role: "both" })
-          .eq("user_id", userId)
-          .eq("role", "buyer");
-        if (upgradeError) return { ok: false, error: "save_failed", status: 500 };
-      }
+      if (again?.role === "buyer") return { ok: false, error: "seller_required", status: 403 };
       return { ok: true, value: true };
     }
     if (error) return { ok: false, error: "save_failed", status: 500 };
     return { ok: true, value: true };
   }
   if (existing.role === "seller" || existing.role === "both") return { ok: true, value: true };
-  const { error } = await supabase.from("marketplace_profiles").update({ role: "both" }).eq("user_id", userId).eq("role", "buyer");
-  if (error) return { ok: false, error: "save_failed", status: 500 };
-  return { ok: true, value: true };
+  return { ok: false, error: "seller_required", status: 403 };
 }
 
 async function imageName(listingId: string) {
@@ -183,6 +260,54 @@ export async function listActiveListings(): Promise<ListingRecord[]> {
     const listing = toListing(record, firstObjectName(record.listing_images));
     return listing ? [listing] : [];
   });
+}
+
+export async function listOwnListings(userId: string): Promise<ListingRecord[]> {
+  const supabase = createSupabaseServer();
+  const { data, error } = await supabase
+    .from("listings")
+    .select(`${columns}, listing_images(object_name, sort_order)`)
+    .eq("seller_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Could not load listings.");
+  return (data ?? []).flatMap((row) => {
+    const record = row as Record<string, unknown>;
+    const listing = toListing(record, firstObjectName(record.listing_images));
+    return listing ? [listing] : [];
+  });
+}
+
+export type MarketplaceNotice = {
+  id: string;
+  kind: string;
+  order_id: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export async function listNotifications(userId: string): Promise<MarketplaceNotice[]> {
+  const supabase = createSupabaseServer();
+  const { data, error } = await supabase
+    .from("marketplace_notifications")
+    .select("id, kind, order_id, read_at, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) return [];
+  return (data ?? []).flatMap((row) => {
+    const id = asText(row.id);
+    const kind = asText(row.kind);
+    const created = asText(row.created_at);
+    if (!id || !kind || !created) return [];
+    return [{ id, kind, order_id: asText(row.order_id), read_at: asText(row.read_at), created_at: created }];
+  });
+}
+
+export async function markNotificationsRead(userId: string, id: string | null) {
+  const supabase = createSupabaseServer();
+  const query = supabase.from("marketplace_notifications").update({ read_at: new Date().toISOString() }).eq("user_id", userId).is("read_at", null);
+  const { error } = id ? await query.eq("id", id) : await query;
+  return !error;
 }
 
 const orderErrors = [
@@ -220,23 +345,14 @@ async function ensureBuyer(userId: string, profile: SellerProfileInput | null): 
     });
     if (error?.code === "23505") {
       const again = await getMarketplaceProfile(userId);
-      if (again?.role === "seller") {
-        const { error: upgradeError } = await supabase
-          .from("marketplace_profiles")
-          .update({ role: "both" })
-          .eq("user_id", userId)
-          .eq("role", "seller");
-        if (upgradeError) return { ok: false, error: "save_failed", status: 500 };
-      }
+      if (again?.role === "seller") return { ok: false, error: "buyer_required", status: 403 };
       return { ok: true, value: true };
     }
     if (error) return { ok: false, error: "save_failed", status: 500 };
     return { ok: true, value: true };
   }
   if (existing.role === "buyer" || existing.role === "both") return { ok: true, value: true };
-  const { error } = await supabase.from("marketplace_profiles").update({ role: "both" }).eq("user_id", userId).eq("role", "seller");
-  if (error) return { ok: false, error: "save_failed", status: 500 };
-  return { ok: true, value: true };
+  return { ok: false, error: "buyer_required", status: 403 };
 }
 
 export async function getListingsByIds(ids: string[]): Promise<ListingQuote[]> {
@@ -271,9 +387,13 @@ export async function placeMarketplaceOrders(
   userId: string,
   profile: SellerProfileInput | null,
   groups: CheckoutGroup[],
+  idempotencyKey: string | null = null,
 ): Promise<Result<{ placed: PlacedOrder[]; failed: FailedOrder[] }>> {
   const buyer = await ensureBuyer(userId, profile);
   if (!buyer.ok) return buyer;
+  const claim = await claimCheckout(userId, idempotencyKey);
+  if (claim.kind === "busy") return { ok: false, error: "order_in_progress", status: 409 };
+  if (claim.kind === "replay") return { ok: true, value: { placed: claim.placed, failed: [] } };
 
   const ids = groups.flatMap((group) => group.items.map((item) => item.listing_id));
   const listings = await getListingsByIds(ids);
@@ -305,11 +425,13 @@ export async function placeMarketplaceOrders(
       failed.push({ seller_id: group.seller_id, error: error ? orderErrorCode(error) : "save_failed" });
       continue;
     }
-    const buyer = await getMarketplaceProfile(userId);
-    await recordStatusEvent(orderId, "placed", userId, buyer?.display_name ?? profile?.display_name ?? "");
+    const buyerProfile = await getMarketplaceProfile(userId);
+    await recordStatusEvent(orderId, "placed", userId, buyerProfile?.display_name ?? profile?.display_name ?? "");
+    await notifyUser(group.seller_id, "order_received", orderId);
     placed.push({ order_id: orderId, seller_id: group.seller_id });
   }
 
+  await finishCheckout(userId, claim.kind === "proceed" ? idempotencyKey : null, placed.map((order) => order.order_id));
   if (!placed.length) {
     return { ok: false, error: failed[0]?.error ?? "save_failed", status: 400 };
   }
@@ -585,6 +707,16 @@ export async function advanceMarketplaceOrder(
 
   const recorded = await recordStatusEvent(orderId, nextStatus, userId, profile?.display_name ?? "");
   if (!recorded) return { ok: false, error: "save_failed", status: 500 };
+  if (nextStatus === "awaiting_payment") await notifyUser(current.seller_id, "payment_declared", orderId);
+  if (nextStatus === "payment_confirmed") await notifyUser(current.buyer_id, "payment_confirmed", orderId);
+  if (nextStatus === "shipped") {
+    await notifyUser(current.buyer_id, "shipped", orderId);
+    await notifyUser(current.seller_id, "shipped", orderId);
+  }
+  if (nextStatus === "completed") {
+    await notifyUser(current.buyer_id, "completed", orderId);
+    await notifyUser(current.seller_id, "completed", orderId);
+  }
 
   const updated = await loadOrder(orderId);
   if (!updated) return { ok: false, error: "save_failed", status: 500 };

@@ -2,8 +2,10 @@
 
 import { getAccess } from "@/lib/auth-access";
 import { formLang } from "@/lib/auth-path";
+import { marketplaceHome, marketplaceModeCookie, type MarketplaceMode } from "@/lib/marketplace-account";
 import { isListingId, parseListingFields } from "@/lib/marketplace-record";
-import { createListing, updateListing } from "@/lib/marketplace-server";
+import { createListing, grantBuyerRole, updateListing } from "@/lib/marketplace-server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export type ListingFormState = { error?: string; message?: string };
@@ -45,5 +47,26 @@ export async function saveListing(_state: ListingFormState, form: FormData): Pro
     return { error: "save_failed" };
   }
 
-  redirect(`/${lang}/marketplace`);
+  redirect(`/${lang}/marketplace/selling/products`);
+}
+
+export async function setMarketplaceMode(formData: FormData) {
+  const lang = formLang(formData.get("lang"));
+  const requested = formData.get("mode") === "seller" ? "seller" : "buyer";
+  const jar = await cookies();
+  jar.set(marketplaceModeCookie, requested satisfies MarketplaceMode, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  redirect(marketplaceHome(lang, requested));
+}
+
+export async function enableMarketplaceBuying(formData: FormData) {
+  const lang = formLang(formData.get("lang"));
+  const access = await getAccess();
+  if (access.status !== "authenticated") redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/marketplace/cart`)}`);
+  await grantBuyerRole(access.userId);
+  redirect(`/${lang}/marketplace/cart`);
 }

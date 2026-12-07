@@ -81,11 +81,6 @@ export default async function MarketplacePage({ params }: { params: Promise<{ la
       <section className="site-wrap pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-3xl text-ink">{tx(lang, { en: "For sale", zh: "在售教材" })}</h2>
-          <div className="flex flex-wrap items-center gap-4">
-            <TextLink href={withLang(lang, "/marketplace/cart")}>{tx(lang, { en: "Cart", zh: "購物車" })}</TextLink>
-            <TextLink href={withLang(lang, "/marketplace/me")}>{tx(lang, { en: "My orders", zh: "我的訂單" })}</TextLink>
-            <ActionLink href={withLang(lang, "/marketplace/new")}>{tx(lang, { en: "Sell", zh: "出售" })}</ActionLink>
-          </div>
         </div>
         {listingsUnavailable ? (
           <p className="mt-6 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
