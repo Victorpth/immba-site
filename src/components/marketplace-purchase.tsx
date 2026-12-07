@@ -15,11 +15,13 @@ export function MarketplacePurchase({
   listingId,
   stock,
   ownListing,
+  account,
 }: {
   lang: Lang;
   listingId: string;
   stock: number;
   ownListing: boolean;
+  account: "visitor" | "buyer" | "seller";
 }) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -38,6 +40,24 @@ export function MarketplacePurchase({
       <p className="mt-6 text-sm text-muted-foreground" role="status">
         {tx(lang, { en: "Sold out.", zh: "已售完。" })}
       </p>
+    );
+  }
+
+  if (account !== "buyer") {
+    const login = withLang(lang, `/login?next=${encodeURIComponent(`/${lang}/marketplace/${listingId}`)}`);
+    return (
+      <div className="mt-6">
+        <p className="text-sm text-ink">
+          {account === "seller"
+            ? tx(lang, { en: "This seller account cannot buy a listing.", zh: "這個賣家帳號不能購買刊登。" })
+            : tx(lang, { en: "Sign in as a buyer to purchase this listing.", zh: "請以買家身分登入才能購買這則刊登。" })}
+        </p>
+        {account === "visitor" ? (
+          <Link href={login} className={`${primaryButton} mt-4`}>
+            {tx(lang, { en: "Sign in as a buyer", zh: "以買家身分登入" })}
+          </Link>
+        ) : null}
+      </div>
     );
   }
 

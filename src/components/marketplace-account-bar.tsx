@@ -2,7 +2,7 @@ import { MarketplaceBell } from "@/components/marketplace-bell";
 import { ActionLink, TextLink } from "@/components/site-links";
 import { getAccess } from "@/lib/auth-access";
 import { tx, withLang, type Lang } from "@/lib/i18n";
-import { signInMarketplaceDemo, signOut } from "@/lib/auth-actions";
+import { signOut } from "@/lib/auth-actions";
 import { setMarketplaceMode } from "@/lib/marketplace-actions";
 import { canBuy, modeSwitchVisible, readMarketplaceMode, resolveMarketplaceMode } from "@/lib/marketplace-account";
 import { getMarketplaceProfile } from "@/lib/marketplace-server";
@@ -38,58 +38,44 @@ export async function MarketplaceAccountBar({ lang }: { lang: Lang }) {
             <h2 className="text-2xl text-ink">{tx(lang, { en: "Buyer", zh: "買家" })}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {tx(lang, {
-                en: "Cart, orders, and status updates. This account cannot list products.",
-                zh: "購物車、訂單與狀態更新。這個帳號不能刊登商品。",
+                en: "The books stay visible without an account. Sign in to add one to the cart and place an order.",
+                zh: "不登入也能看到書籍。登入後才能加入購物車並下單。",
               })}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <form action={signInMarketplaceDemo}>
-                <input type="hidden" name="lang" value={lang} />
-                <input type="hidden" name="role" value="buyer" />
-                <button type="submit" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-                  {tx(lang, { en: "Open the buyer interface", zh: "開啟買家介面" })}
-                </button>
-              </form>
-              <TextLink href={buyerLogin}>{tx(lang, { en: "Sign in as a buyer", zh: "以買家身分登入" })}</TextLink>
+            <div className="mt-4">
+              <ActionLink href={buyerLogin}>{tx(lang, { en: "Sign in as a buyer", zh: "以買家身分登入" })}</ActionLink>
             </div>
           </article>
           <article className="rounded-2xl border border-border bg-cream p-5">
             <h2 className="text-2xl text-ink">{tx(lang, { en: "Seller", zh: "賣家" })}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {tx(lang, {
-                en: "Your products, incoming orders, and sales. This account cannot use the cart.",
-                zh: "你的商品、收到的訂單與銷售紀錄。這個帳號不能使用購物車。",
+                en: "Sign in to add a product for sale, then follow incoming orders and sales. This account cannot use the cart.",
+                zh: "登入後才能新增要出售的商品，並查看收到的訂單與銷售紀錄。這個帳號不能使用購物車。",
               })}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <form action={signInMarketplaceDemo}>
-                <input type="hidden" name="lang" value={lang} />
-                <input type="hidden" name="role" value="seller" />
-                <button type="submit" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-                  {tx(lang, { en: "Open the seller interface", zh: "開啟賣家介面" })}
-                </button>
-              </form>
-              <TextLink href={sellerLogin}>{tx(lang, { en: "Sign in as a seller", zh: "以賣家身分登入" })}</TextLink>
+            <div className="mt-4">
+              <ActionLink href={sellerLogin}>{tx(lang, { en: "Sign in as a seller", zh: "以賣家身分登入" })}</ActionLink>
             </div>
           </article>
         </div>
       ) : null}
       <TextLink href={withLang(lang, "/marketplace")}>{tx(lang, { en: "Market", zh: "市集" })}</TextLink>
-      {seller ? (
+      {signedIn && seller ? (
         <>
           <TextLink href={withLang(lang, "/marketplace/selling/products")}>{tx(lang, { en: "My products", zh: "我的商品" })}</TextLink>
           <TextLink href={withLang(lang, "/marketplace/selling/orders")}>{tx(lang, { en: "Incoming orders", zh: "收到的訂單" })}</TextLink>
           <TextLink href={withLang(lang, "/marketplace/selling/sales")}>{tx(lang, { en: "Sales records", zh: "銷售紀錄" })}</TextLink>
           <ActionLink href={withLang(lang, "/marketplace/new")}>{tx(lang, { en: "Add product", zh: "新增商品" })}</ActionLink>
         </>
-      ) : (
+      ) : signedIn ? (
         <>
           <TextLink href={withLang(lang, "/marketplace/cart")}>{tx(lang, { en: "Cart", zh: "購物車" })}</TextLink>
-          {access.status === "authenticated" && profile && canBuy(profile) ? (
+          {profile && canBuy(profile) ? (
             <TextLink href={withLang(lang, "/marketplace/orders")}>{tx(lang, { en: "My orders", zh: "我的訂單" })}</TextLink>
           ) : null}
         </>
-      )}
+      ) : null}
       {signedIn && mode ? <MarketplaceBell lang={lang} mode={mode} /> : null}
       {signedIn ? (
         <form action={signOut}>

@@ -77,7 +77,12 @@ export default async function LoginPage({
                 }
         }
       />
-      <AuthLoginForm lang={lang} next={next} callbackFailed={query.error === "auth"} />
+      <AuthLoginForm
+        lang={lang}
+        next={next}
+        callbackFailed={query.error === "auth"}
+        demoDoor={sellerDoor ? "seller" : buyerDoor ? "buyer" : null}
+      />
     </>
   );
 }

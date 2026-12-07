@@ -65,37 +65,6 @@ export async function signIn(_state: AuthFormState, formData: FormData): Promise
   redirect(await signedInPath(lang, text(formData, "next")));
 }
 
-const demoAccounts = {
-  buyer: {
-    email: "immba-buyer-s01@example.com",
-    password: "Buyer-test-2026",
-    next: (lang: string) => `/${lang}/marketplace`,
-  },
-  seller: {
-    email: "immba-seller-s01@example.com",
-    password: "Buyer-test-2026",
-    next: (lang: string) => `/${lang}/marketplace/selling`,
-  },
-} as const;
-
-export async function signInMarketplaceDemo(formData: FormData) {
-  const lang = formLang(formData.get("lang"));
-  const role = formData.get("role") === "seller" ? "seller" : "buyer";
-  const account = demoAccounts[role];
-  try {
-    const supabase = await createSupabaseAuthServer();
-    const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: account.password });
-    if (error) redirect(withDemoLogin(lang, account.next(lang)));
-  } catch {
-    redirect(withDemoLogin(lang, account.next(lang)));
-  }
-  redirect(await signedInPath(lang, account.next(lang)));
-}
-
-function withDemoLogin(lang: string, next: string) {
-  return `/${lang}/login?next=${encodeURIComponent(next)}`;
-}
-
 export async function signUp(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const lang = formLang(formData.get("lang"));
   const email = text(formData, "email");

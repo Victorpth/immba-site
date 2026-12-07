@@ -4,8 +4,9 @@ import { PageIntro } from "@/components/page-intro";
 import { TextLink } from "@/components/site-links";
 import { getAccess } from "@/lib/auth-access";
 import { tx, isLang, withLang } from "@/lib/i18n";
+import { canBuy } from "@/lib/marketplace-account";
 import { categoryLabel, conditionLabel, formatTwd, isListingId, stockLabel } from "@/lib/marketplace-record";
-import { getListing } from "@/lib/marketplace-server";
+import { getListing, getMarketplaceProfile } from "@/lib/marketplace-server";
 import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
 
@@ -28,6 +29,8 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
   const listing = await getListing(id);
   if (!listing || listing.status !== "active") notFound();
   const access = await getAccess();
+  const profile = access.status === "authenticated" ? await getMarketplaceProfile(access.userId) : null;
+  const account = profile && canBuy(profile) ? "buyer" : profile ? "seller" : "visitor";
   const itemTitle = lang === "zh" ? listing.title_zh : listing.title_en;
   const itemBody = lang === "zh" ? listing.description_zh : listing.description_en;
 
@@ -60,10 +63,13 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
             listingId={listing.id}
             stock={listing.quantity}
             ownListing={access.status === "authenticated" && access.userId === listing.seller_id}
+            account={account}
           />
           <div className="mt-6 flex flex-wrap gap-4">
             <TextLink href={withLang(lang, "/marketplace")}>{tx(lang, { en: "Back to the marketplace", zh: "返回教材市集" })}</TextLink>
-            <TextLink href={withLang(lang, "/marketplace/cart")}>{tx(lang, { en: "Cart", zh: "購物車" })}</TextLink>
+            {account === "buyer" ? (
+              <TextLink href={withLang(lang, "/marketplace/cart")}>{tx(lang, { en: "Cart", zh: "購物車" })}</TextLink>
+            ) : null}
           </div>
         </div>
       </section>

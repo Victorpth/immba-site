@@ -8,6 +8,21 @@ import { useActionState, useState, type ReactNode } from "react";
 const fieldClass =
   "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
 
+const teachingAccounts = [
+  {
+    role: "buyer" as const,
+    email: "immba-buyer-s01@example.com",
+    password: "Buyer-test-2026",
+    label: { en: "Buyer", zh: "買家" },
+  },
+  {
+    role: "seller" as const,
+    email: "immba-seller-s01@example.com",
+    password: "Buyer-test-2026",
+    label: { en: "Seller", zh: "賣家" },
+  },
+];
+
 const submitClass =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-50";
 
@@ -44,6 +59,7 @@ function AuthFields({
   pending,
   passwordLabel,
   passwordAutoComplete,
+  demoDoor,
   children,
 }: {
   lang: Lang;
@@ -52,21 +68,70 @@ function AuthFields({
   pending: boolean;
   passwordLabel?: { en: string; zh: string };
   passwordAutoComplete?: string;
+  demoDoor?: "buyer" | "seller" | null;
   children: ReactNode;
 }) {
   const text = notice(lang, state);
+  const [email, setEmail] = useState("");
+  const [secret, setSecret] = useState("");
+  const [open, setOpen] = useState(false);
+  const accounts = demoDoor === "seller" ? [...teachingAccounts].reverse() : teachingAccounts;
   return (
     <div className="site-wrap max-w-xl py-14">
       <input type="hidden" name="lang" value={lang} />
       {next ? <input type="hidden" name="next" value={next} /> : null}
-      <label className="block text-sm font-semibold text-ink">
+      <label className="relative block text-sm font-semibold text-ink">
         {tx(lang, { en: "Email", zh: "電子郵件" })}
-        <input name="email" type="email" autoComplete="email" required className={fieldClass} />
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          className={fieldClass}
+          value={demoDoor ? email : undefined}
+          onChange={demoDoor ? (event) => setEmail(event.target.value) : undefined}
+          onFocus={demoDoor ? () => setOpen(true) : undefined}
+          onBlur={demoDoor ? () => setOpen(false) : undefined}
+          aria-expanded={demoDoor ? open : undefined}
+        />
+        {demoDoor && open ? (
+          <span className="absolute top-full right-0 left-0 z-10 mt-2 rounded-xl border border-border bg-white p-2 shadow-sm">
+            <span className="block px-2 py-1 text-xs font-semibold text-muted-foreground">
+              {tx(lang, { en: "Teaching accounts", zh: "教學帳號" })}
+            </span>
+            {accounts.map((account) => (
+              <button
+                key={account.role}
+                type="button"
+                className="block w-full rounded-lg px-2 py-2 text-left hover:bg-cream"
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  setEmail(account.email);
+                  setSecret(account.password);
+                  setOpen(false);
+                }}
+              >
+                <span className="block text-sm text-ink">{tx(lang, account.label)}</span>
+                <span className="block text-sm font-normal text-muted-foreground">{account.email}</span>
+                <span className="block text-sm font-normal text-ink">{account.password}</span>
+              </button>
+            ))}
+          </span>
+        ) : null}
       </label>
       {passwordLabel ? (
         <label className="mt-4 block text-sm font-semibold text-ink">
           {tx(lang, passwordLabel)}
-          <input name="password" type="password" autoComplete={passwordAutoComplete} required minLength={8} className={fieldClass} />
+          <input
+            name="password"
+            type="password"
+            autoComplete={passwordAutoComplete}
+            required
+            minLength={8}
+            className={fieldClass}
+            value={demoDoor ? secret : undefined}
+            onChange={demoDoor ? (event) => setSecret(event.target.value) : undefined}
+          />
         </label>
       ) : null}
       {text ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-[#1d4f86]"}`}>{text}</p> : null}
@@ -79,7 +144,17 @@ function AuthFields({
   );
 }
 
-export function AuthLoginForm({ lang, next, callbackFailed }: { lang: Lang; next: string | null; callbackFailed: boolean }) {
+export function AuthLoginForm({
+  lang,
+  next,
+  callbackFailed,
+  demoDoor = null,
+}: {
+  lang: Lang;
+  next: string | null;
+  callbackFailed: boolean;
+  demoDoor?: "buyer" | "seller" | null;
+}) {
   const [state, action, pending] = useActionState(signIn, callbackFailed ? { error: "callback_failed" } : {});
   return (
     <form action={action}>
@@ -90,6 +165,7 @@ export function AuthLoginForm({ lang, next, callbackFailed }: { lang: Lang; next
         pending={pending}
         passwordLabel={{ en: "Password", zh: "密碼" }}
         passwordAutoComplete="current-password"
+        demoDoor={demoDoor}
       >
         {tx(lang, { en: "Sign in", zh: "登入" })}
       </AuthFields>
