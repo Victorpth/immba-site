@@ -120,12 +120,18 @@ export function MarketplaceMeeting({
         <input className={fieldClass} type="date" min={taipeiToday()} value={date} onChange={(event) => onDate(event.target.value)} />
       </label>
       {place && date ? (
-        <MarketplaceForecast lang={lang} latitude={place.latitude} longitude={place.longitude} chosenDate={date} />
+        <MarketplaceForecast
+          lang={lang}
+          latitude={place.latitude}
+          longitude={place.longitude}
+          chosenDate={date}
+          onChooseDate={onDate}
+        />
       ) : (
         <p className="mt-4 text-sm text-[#5C6B7A]">
           {tx(lang, {
-            en: "The forecast appears after the address and the date are both chosen.",
-            zh: "地址和日期都選好後，才會顯示天氣預報。",
+            en: "The forecast appears after the address and the date are both chosen. You can then click another day to change the meeting date.",
+            zh: "地址和日期都選好後，才會顯示天氣預報。之後可以點選另一天來更改面交日期。",
           })}
         </p>
       )}
