@@ -3,6 +3,7 @@
 import { formatDate, tx, type Lang } from "@/lib/i18n";
 import {
   advanceButtonLabel,
+  deliveryModeLabel,
   formatTwd,
   nextOrderStatus,
   orderBuyerGuide,
@@ -137,6 +138,16 @@ function OrderCard({
           </li>
         ))}
       </ul>
+      {deliveryModeLabel(order.delivery_mode) ? (
+        <p className="mt-3 text-sm text-ink">{tx(lang, deliveryModeLabel(order.delivery_mode)!)}</p>
+      ) : null}
+      {order.meeting_on && (order.meeting_name_en || order.meeting_name_zh) ? (
+        <p className="mt-1 text-sm text-ink">
+          {lang === "zh" ? order.meeting_name_zh : order.meeting_name_en}
+          {" · "}
+          {formatDate(lang, order.meeting_on)}
+        </p>
+      ) : null}
       <p className="mt-3 text-sm text-ink">
         {tx(lang, { en: "Subtotal", zh: "商品小計" })} {formatTwd(order.items_subtotal_twd)}
         {" · "}

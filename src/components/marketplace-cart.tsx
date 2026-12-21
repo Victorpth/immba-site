@@ -1,9 +1,10 @@
 "use client";
 
+import { MarketplaceForecast } from "@/components/marketplace-forecast";
 import { MarketplacePhoto } from "@/components/marketplace-photo";
 import { TextLink } from "@/components/site-links";
 import { readCart, writeCart } from "@/lib/marketplace-cart";
-import { deliveryFee, formatTwd, type ListingQuote } from "@/lib/marketplace-record";
+import { deliveryFee, formatTwd, taipeiToday, type ListingQuote } from "@/lib/marketplace-record";
 import { tx, withLang, type Lang } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 
@@ -22,6 +23,7 @@ const errorText: Record<string, { en: string; zh: string }> = {
   buyer_not_allowed: { en: "This account cannot place an order.", zh: "此帳號不能下單。" },
   seller_not_allowed: { en: "That seller cannot take an order.", zh: "這位賣家目前不能接單。" },
   invalid_delivery: { en: "Choose pickup or home delivery.", zh: "請選擇面交或宅配。" },
+  invalid_meeting: { en: "Choose a meeting point and a date for pickup.", zh: "面交請選擇地點和日期。" },
   empty_order: { en: "Your cart is empty.", zh: "購物車是空的。" },
   invalid_item: { en: "Check the quantities and try again.", zh: "請檢查數量後再試一次。" },
   duplicate_listing: { en: "Each book can appear only once.", zh: "同一本書只能出現一次。" },
@@ -36,6 +38,7 @@ const errorText: Record<string, { en: string; zh: string }> = {
 };
 
 type DeliveryMode = "pickup" | "home";
+type MeetingPoint = { id: string; name_en: string; name_zh: string; latitude: number; longitude: number };
 
 function message(lang: Lang, code: string) {
   return tx(lang, errorText[code] ?? errorText.save_failed);
@@ -45,6 +48,10 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
   const [lines, setLines] = useState<{ listingId: string; quantity: number }[]>([]);
   const [quotes, setQuotes] = useState<ListingQuote[]>([]);
   const [delivery, setDelivery] = useState<Record<string, DeliveryMode>>({});
+  const [points, setPoints] = useState<MeetingPoint[]>([]);
+  const [pointsFailed, setPointsFailed] = useState(false);
+  const [meetingPoint, setMeetingPoint] = useState<Record<string, string>>({});
+  const [meetingDate, setMeetingDate] = useState<Record<string, string>>({});
   const [needsProfile, setNeedsProfile] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -65,6 +72,17 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
         setUserId(typeof body.user_id === "string" ? body.user_id : null);
       })
       .catch(() => setError(message(lang, "load_failed")));
+    fetch("/api/marketplace/meeting-points")
+      .then(async (response) => {
+        const body: unknown = await response.json().catch(() => null);
+        if (!response.ok || !Array.isArray(body)) {
+          setPointsFailed(true);
+          return;
+        }
+        setPoints(body as MeetingPoint[]);
+        setPointsFailed(false);
+      })
+      .catch(() => setPointsFailed(true));
   }, [lang]);
 
   useEffect(() => {
@@ -143,18 +161,28 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
       idempotency_key: idempotencyKey,
       groups: groups
         .filter((group) => group.sellerId !== userId)
-        .map((group) => ({
+        .map((group) => {
+          const mode = delivery[group.sellerId] ?? "pickup";
+          return {
           seller_id: group.sellerId,
-          delivery_mode: delivery[group.sellerId] ?? "pickup",
+          delivery_mode: mode,
+          meeting_point_id: mode === "pickup" ? meetingPoint[group.sellerId] ?? "" : null,
+          meeting_on: mode === "pickup" ? meetingDate[group.sellerId] ?? "" : null,
           items: group.lines
             .filter((line) => line.quote.status === "active" && line.quote.quantity > 0)
             .map((line) => ({
               listing_id: line.quote.id,
               quantity: Math.min(line.quantity, line.quote.quantity),
             })),
-        }))
+          };
+        })
         .filter((group) => group.items.length > 0),
     };
+    if (!pointsFailed && payload.groups.some((group) => group.delivery_mode === "pickup" && (!group.meeting_point_id || !group.meeting_on))) {
+      setError(message(lang, "invalid_meeting"));
+      setPlacing(false);
+      return;
+    }
     if (groups.some((group) => group.sellerId === userId)) {
       setError(message(lang, "cannot_buy_own_listing"));
       setPlacing(false);
@@ -279,6 +307,48 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
                   {tx(lang, { en: "Home delivery, NT$80", zh: "宅配，80 元" })}
                 </label>
               </fieldset>
+              {mode === "pickup" ? (
+                <div className="mt-4 grid gap-3">
+                  {pointsFailed ? (
+                    <p className="text-sm text-burgundy" role="alert">
+                      {tx(lang, { en: "Meeting points could not be loaded.", zh: "面交地點無法載入。" })}
+                    </p>
+                  ) : null}
+                  <label className="block text-sm font-semibold text-ink">
+                    {tx(lang, { en: "Meeting point", zh: "面交地點" })}
+                    <select
+                      className={fieldClass}
+                      value={meetingPoint[group.sellerId] ?? ""}
+                      onChange={(event) => setMeetingPoint((current) => ({ ...current, [group.sellerId]: event.target.value }))}
+                    >
+                      <option value="">{tx(lang, { en: "Choose a meeting point", zh: "請選擇面交地點" })}</option>
+                      {points.map((point) => (
+                        <option key={point.id} value={point.id}>
+                          {lang === "zh" ? point.name_zh : point.name_en}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-sm font-semibold text-ink">
+                    {tx(lang, { en: "Meeting date", zh: "面交日期" })}
+                    <input
+                      className={fieldClass}
+                      type="date"
+                      min={taipeiToday()}
+                      value={meetingDate[group.sellerId] ?? ""}
+                      onChange={(event) => setMeetingDate((current) => ({ ...current, [group.sellerId]: event.target.value }))}
+                    />
+                  </label>
+                  {points.find((point) => point.id === meetingPoint[group.sellerId]) ? (
+                    <MarketplaceForecast
+                      lang={lang}
+                      latitude={points.find((point) => point.id === meetingPoint[group.sellerId])!.latitude}
+                      longitude={points.find((point) => point.id === meetingPoint[group.sellerId])!.longitude}
+                      chosenDate={meetingDate[group.sellerId] ?? ""}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
               <p className="mt-3 text-sm text-ink">
                 {tx(lang, { en: "Subtotal", zh: "小計" })} {formatTwd(groupSubtotal)}
                 {" · "}

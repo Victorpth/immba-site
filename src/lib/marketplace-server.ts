@@ -315,6 +315,7 @@ const orderErrors = [
   "buyer_not_allowed",
   "seller_not_allowed",
   "invalid_delivery",
+  "invalid_meeting",
   "empty_order",
   "invalid_item",
   "duplicate_listing",
@@ -411,15 +412,33 @@ export async function placeMarketplaceOrders(
   }
 
   const supabase = createSupabaseServer();
+  let meetingReady = false;
+  try {
+    meetingReady = (await listMeetingPoints()).length > 0;
+  } catch {
+    meetingReady = false;
+  }
   const placed: PlacedOrder[] = [];
   const failed: FailedOrder[] = [];
   for (const group of groups) {
-    const { data, error } = await supabase.rpc("create_marketplace_order", {
-      p_buyer_id: userId,
-      p_seller_id: group.seller_id,
-      p_delivery_mode: group.delivery_mode,
-      p_items: group.items,
-    });
+    if (group.delivery_mode === "pickup" && meetingReady && (!group.meeting_point_id || !group.meeting_on)) {
+      return { ok: false, error: "invalid_meeting", status: 400 };
+    }
+    const { data, error } = group.delivery_mode === "pickup" && group.meeting_point_id && group.meeting_on
+      ? await supabase.rpc("create_marketplace_order", {
+          p_buyer_id: userId,
+          p_seller_id: group.seller_id,
+          p_delivery_mode: group.delivery_mode,
+          p_items: group.items,
+          p_meeting_point_id: group.meeting_point_id,
+          p_meeting_on: group.meeting_on,
+        })
+      : await supabase.rpc("create_marketplace_order", {
+          p_buyer_id: userId,
+          p_seller_id: group.seller_id,
+          p_delivery_mode: group.delivery_mode,
+          p_items: group.items,
+        });
     const orderId = asText(data);
     if (error || !orderId) {
       failed.push({ seller_id: group.seller_id, error: error ? orderErrorCode(error) : "save_failed" });
@@ -579,7 +598,14 @@ export async function updateListing(
 }
 
 const orderColumns =
+  "id, buyer_id, seller_id, buyer_name, seller_name, items_subtotal_twd, delivery_fee_twd, delivery_mode, meeting_on, meeting_name_en, meeting_name_zh, total_twd, status, created_at, updated_at, order_items(title_en, title_zh, quantity, unit_price_twd)";
+const orderColumnsLegacy =
   "id, buyer_id, seller_id, buyer_name, seller_name, items_subtotal_twd, delivery_fee_twd, total_twd, status, created_at, updated_at, order_items(title_en, title_zh, quantity, unit_price_twd)";
+
+function missingMeetingColumns(error: { message?: string } | null) {
+  const message = error?.message ?? "";
+  return message.includes("meeting_on") || message.includes("delivery_mode") || message.includes("meeting_name");
+}
 
 function toOrderItem(value: unknown): MarketplaceOrderItem | null {
   if (!value || typeof value !== "object") return null;
@@ -598,6 +624,10 @@ function toOrder(row: Record<string, unknown>): MarketplaceOrder | null {
   const sellerName = asText(row.seller_name);
   const subtotal = asInt(row.items_subtotal_twd);
   const deliveryFee = asInt(row.delivery_fee_twd);
+  const deliveryMode = row.delivery_mode === "pickup" || row.delivery_mode === "home" ? row.delivery_mode : null;
+  const meetingOn = asText(row.meeting_on);
+  const meetingNameEn = asText(row.meeting_name_en);
+  const meetingNameZh = asText(row.meeting_name_zh);
   const total = asInt(row.total_twd);
   const status = asText(row.status);
   const createdAt = asText(row.created_at);
@@ -617,6 +647,10 @@ function toOrder(row: Record<string, unknown>): MarketplaceOrder | null {
     seller_name: sellerName,
     items_subtotal_twd: subtotal,
     delivery_fee_twd: deliveryFee,
+    delivery_mode: deliveryMode,
+    meeting_on: meetingOn,
+    meeting_name_en: meetingNameEn,
+    meeting_name_zh: meetingNameZh,
     total_twd: total,
     status,
     created_at: createdAt,
@@ -628,11 +662,20 @@ function toOrder(row: Record<string, unknown>): MarketplaceOrder | null {
 export async function listMyOrders(userId: string): Promise<{ buyerOrders: MarketplaceOrder[]; sellerOrders: MarketplaceOrder[] }> {
   if (!isListingId(userId)) return { buyerOrders: [], sellerOrders: [] };
   const supabase = createSupabaseServer();
-  const { data, error } = await supabase
+  const first = await supabase
     .from("orders")
     .select(orderColumns)
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
     .order("created_at", { ascending: false });
+  const loaded = first.error && missingMeetingColumns(first.error)
+    ? await supabase
+        .from("orders")
+        .select(orderColumnsLegacy)
+        .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+        .order("created_at", { ascending: false })
+    : first;
+  const data = loaded.data;
+  const error = loaded.error;
   if (error) throw new Error("Could not load orders.");
   const orders = (data ?? []).flatMap((row) => {
     const order = toOrder(row as Record<string, unknown>);
@@ -646,9 +689,12 @@ export async function listMyOrders(userId: string): Promise<{ buyerOrders: Marke
 
 async function loadOrder(orderId: string): Promise<MarketplaceOrder | null> {
   const supabase = createSupabaseServer();
-  const { data, error } = await supabase.from("orders").select(orderColumns).eq("id", orderId).maybeSingle();
-  if (error || !data) return null;
-  return toOrder(data as Record<string, unknown>);
+  const first = await supabase.from("orders").select(orderColumns).eq("id", orderId).maybeSingle();
+  const loaded = first.error && missingMeetingColumns(first.error)
+    ? await supabase.from("orders").select(orderColumnsLegacy).eq("id", orderId).maybeSingle()
+    : first;
+  if (loaded.error || !loaded.data) return null;
+  return toOrder(loaded.data as Record<string, unknown>);
 }
 
 async function recordStatusEvent(orderId: string, status: OrderStatus, actorId: string, actorLabel: string) {
@@ -802,10 +848,18 @@ function toAdminTransaction(row: Record<string, unknown>): AdminTransaction | nu
 
 export async function listAdminTransactions(): Promise<AdminTransaction[]> {
   const supabase = createSupabaseServer();
-  const { data, error } = await supabase
+  const first = await supabase
     .from("orders")
     .select(`${orderColumns}, platform_fee_twd, order_status_events(status, created_at)`)
     .order("created_at", { ascending: false });
+  const loaded = first.error && missingMeetingColumns(first.error)
+    ? await supabase
+        .from("orders")
+        .select(`${orderColumnsLegacy}, platform_fee_twd, order_status_events(status, created_at)`)
+        .order("created_at", { ascending: false })
+    : first;
+  const data = loaded.data;
+  const error = loaded.error;
   if (error) throw new Error("Could not load orders.");
   return (data ?? []).flatMap((row) => {
     const order = toAdminTransaction(row as Record<string, unknown>);
@@ -840,4 +894,30 @@ export async function setPlatformFee(userId: string, fee: number): Promise<Resul
   if (saved === null) return { ok: false, error: "settings_missing", status: 500 };
   revalidateAdminMarketplace();
   return { ok: true, value: saved };
+}
+
+export type MeetingPoint = {
+  id: string;
+  name_en: string;
+  name_zh: string;
+  latitude: number;
+  longitude: number;
+};
+
+export async function listMeetingPoints(): Promise<MeetingPoint[]> {
+  const supabase = createSupabaseServer();
+  const { data, error } = await supabase
+    .from("marketplace_meeting_points")
+    .select("id, name_en, name_zh, latitude, longitude")
+    .order("sort_order", { ascending: true });
+  if (error) throw new Error("Could not load meeting points.");
+  return (data ?? []).flatMap((row) => {
+    const id = asText(row.id);
+    const nameEn = asText(row.name_en);
+    const nameZh = asText(row.name_zh);
+    const latitude = typeof row.latitude === "number" ? row.latitude : Number(row.latitude);
+    const longitude = typeof row.longitude === "number" ? row.longitude : Number(row.longitude);
+    if (!id || !nameEn || !nameZh || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    return [{ id, name_en: nameEn, name_zh: nameZh, latitude, longitude }];
+  });
 }

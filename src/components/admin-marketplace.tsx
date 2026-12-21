@@ -3,6 +3,7 @@
 import { MarketplacePhoto } from "@/components/marketplace-photo";
 import { formatDate, tx, type Lang } from "@/lib/i18n";
 import {
+  deliveryModeLabel,
   formatTwd,
   isLatePayment,
   orderStatusLabel,
@@ -374,6 +375,16 @@ export function AdminMarketplace({ lang }: { lang: Lang }) {
                       </li>
                     ))}
                   </ul>
+                  {deliveryModeLabel(order.delivery_mode) ? (
+                    <p className="mt-3 text-sm text-ink">{tx(lang, deliveryModeLabel(order.delivery_mode)!)}</p>
+                  ) : null}
+                  {order.meeting_on && (order.meeting_name_en || order.meeting_name_zh) ? (
+                    <p className="mt-1 text-sm text-ink">
+                      {lang === "zh" ? order.meeting_name_zh : order.meeting_name_en}
+                      {" · "}
+                      {formatDate(lang, order.meeting_on)}
+                    </p>
+                  ) : null}
                   <p className="mt-3 text-sm text-ink">
                     {tx(lang, { en: "Buyer total", zh: "買家合計" })} {formatTwd(order.total_twd)}
                     {" · "}

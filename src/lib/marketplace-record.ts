@@ -165,8 +165,21 @@ export type CheckoutItem = { listing_id: string; quantity: number };
 export type CheckoutGroup = {
   seller_id: string;
   delivery_mode: "pickup" | "home";
+  meeting_point_id: string | null;
+  meeting_on: string | null;
   items: CheckoutItem[];
 };
+
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+export function taipeiToday(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
 
 export function parseCheckout(
   body: unknown,
@@ -188,10 +201,26 @@ export function parseCheckout(
   const groups: CheckoutGroup[] = [];
   for (const group of record.groups) {
     if (!group || typeof group !== "object") return { ok: false, error: "invalid_request" };
-    const row = group as { seller_id?: unknown; delivery_mode?: unknown; items?: unknown };
+    const row = group as {
+      seller_id?: unknown;
+      delivery_mode?: unknown;
+      meeting_point_id?: unknown;
+      meeting_on?: unknown;
+      items?: unknown;
+    };
     const sellerId = typeof row.seller_id === "string" ? row.seller_id : "";
     if (!isListingId(sellerId)) return { ok: false, error: "invalid_request" };
     if (row.delivery_mode !== "pickup" && row.delivery_mode !== "home") return { ok: false, error: "invalid_delivery" };
+    const meetingPointId = typeof row.meeting_point_id === "string" ? row.meeting_point_id : "";
+    const meetingOn = typeof row.meeting_on === "string" ? row.meeting_on.trim() : "";
+    if (row.delivery_mode === "pickup") {
+      const partial = Boolean(meetingPointId || meetingOn);
+      if (partial && (!isListingId(meetingPointId) || !datePattern.test(meetingOn) || meetingOn < taipeiToday())) {
+        return { ok: false, error: "invalid_meeting" };
+      }
+    } else if (meetingPointId || meetingOn) {
+      return { ok: false, error: "invalid_meeting" };
+    }
     if (!Array.isArray(row.items) || row.items.length === 0) return { ok: false, error: "empty_order" };
     const items: CheckoutItem[] = [];
     for (const item of row.items) {
@@ -206,7 +235,13 @@ export function parseCheckout(
       seen.add(listingId);
       items.push({ listing_id: listingId, quantity });
     }
-    groups.push({ seller_id: sellerId, delivery_mode: row.delivery_mode, items });
+    groups.push({
+      seller_id: sellerId,
+      delivery_mode: row.delivery_mode,
+      meeting_point_id: row.delivery_mode === "pickup" && meetingPointId ? meetingPointId : null,
+      meeting_on: row.delivery_mode === "pickup" && meetingOn ? meetingOn : null,
+      items,
+    });
   }
   if (seen.size > 20) return { ok: false, error: "invalid_request" };
   return { ok: true, groups, profile, idempotencyKey: idempotencyKey || null };
@@ -238,6 +273,10 @@ export type MarketplaceOrder = {
   seller_name: string;
   items_subtotal_twd: number;
   delivery_fee_twd: number;
+  delivery_mode: "pickup" | "home" | null;
+  meeting_on: string | null;
+  meeting_name_en: string | null;
+  meeting_name_zh: string | null;
   total_twd: number;
   status: OrderStatus;
   created_at: string;
@@ -288,6 +327,12 @@ export function orderStatusLabel(status: OrderStatus): Bi {
     completed: { en: "Completed", zh: "已完成" },
   };
   return labels[status];
+}
+
+export function deliveryModeLabel(mode: "pickup" | "home" | null): Bi | null {
+  if (mode === "pickup") return { en: "Pickup", zh: "面交" };
+  if (mode === "home") return { en: "Home delivery", zh: "宅配" };
+  return null;
 }
 
 export function paymentStatusLabel(status: OrderStatus): Bi {
