@@ -19,7 +19,7 @@ type Availability = "" | "available" | "sold_out";
 
 function stockClass(quantity: number) {
   if (quantity <= 0) return "border-border text-muted-foreground";
-  if (quantity === 1) return "border-[#6b4e1e] text-[#6b4e1e]";
+  if (quantity === 1) return "border-[#c4652e] text-[#c4652e]";
   return "border-border text-ink";
 }
 
@@ -157,10 +157,10 @@ export function MarketplaceList({
   const pillClass = (active: boolean, panel: Panel) =>
     `inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
       active
-        ? "border-burgundy bg-burgundy text-white"
+        ? "border-primary bg-primary text-white"
         : open === panel
-          ? "border-burgundy bg-white text-ink"
-          : "border-border bg-white text-ink hover:border-burgundy"
+          ? "border-primary bg-white text-ink"
+          : "border-border bg-white text-ink hover:border-primary"
     }`;
 
   return (
@@ -175,7 +175,7 @@ export function MarketplaceList({
             </svg>
           </span>
           <input
-            className="h-12 w-full rounded-full border border-border bg-white pr-12 pl-12 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-burgundy"
+            className="h-12 w-full rounded-full border border-border bg-white pr-12 pl-12 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-primary"
             value={keyword}
             placeholder={tx(lang, { en: "Search title, course, or description", zh: "搜尋書名、課程或說明" })}
             onChange={(event) => setKeyword(event.target.value)}
@@ -183,7 +183,7 @@ export function MarketplaceList({
           {keyword ? (
             <button
               type="button"
-              className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-lg text-ink hover:bg-[#f3eee6]"
+              className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-lg text-ink hover:bg-[#f4f7fb]"
               aria-label={tx(lang, { en: "Clear keyword", zh: "清除關鍵字" })}
               onClick={() => setKeyword("")}
             >
@@ -226,7 +226,7 @@ export function MarketplaceList({
             </button>
             <button
               type="button"
-              className="ml-auto inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-burgundy hover:underline"
+              className="ml-auto inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-primary hover:underline"
               onClick={reset}
             >
               {tx(lang, { en: "Reset", zh: "重設" })}
@@ -265,7 +265,7 @@ export function MarketplaceList({
                   <label className="text-xs font-semibold text-ink">
                     {tx(lang, { en: "Minimum price", zh: "最低價格" })}
                     <input
-                      className="mt-2 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-ink outline-none focus:border-burgundy"
+                      className="mt-2 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-ink outline-none focus:border-primary"
                       inputMode="numeric"
                       value={minPrice}
                       onChange={(event) => setMinPrice(event.target.value)}
@@ -274,7 +274,7 @@ export function MarketplaceList({
                   <label className="text-xs font-semibold text-ink">
                     {tx(lang, { en: "Maximum price", zh: "最高價格" })}
                     <input
-                      className="mt-2 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-ink outline-none focus:border-burgundy"
+                      className="mt-2 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-ink outline-none focus:border-primary"
                       inputMode="numeric"
                       value={maxPrice}
                       onChange={(event) => setMaxPrice(event.target.value)}
@@ -323,7 +323,7 @@ export function MarketplaceList({
               <li key={chip.key}>
                 <button
                   type="button"
-                  className="inline-flex h-8 items-center gap-2 rounded-full bg-[#f3eee6] px-3 text-sm font-semibold text-ink hover:bg-[#e7e0d4]"
+                  className="inline-flex h-8 items-center gap-2 rounded-full bg-[#f4f7fb] px-3 text-sm font-semibold text-ink hover:bg-muted"
                   onClick={chip.clear}
                 >
                   <span>{chip.label}</span>
@@ -411,7 +411,7 @@ function Option({ selected, onClick, children }: { selected: boolean; onClick: (
       type="button"
       aria-pressed={selected}
       className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold ${
-        selected ? "bg-burgundy text-white" : "text-ink hover:bg-[#f3eee6]"
+        selected ? "bg-primary text-white" : "text-ink hover:bg-[#f4f7fb]"
       }`}
       onClick={onClick}
     >

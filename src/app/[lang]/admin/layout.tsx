@@ -35,7 +35,7 @@ export default async function AdminLayout({
             ) : null}
             <form action={signOut}>
               <input type="hidden" name="lang" value={lang} />
-              <button type="submit" className="font-semibold text-burgundy underline underline-offset-2">
+              <button type="submit" className="font-semibold text-primary underline underline-offset-2">
                 {tx(lang, { en: "Sign out", zh: "登出" })}
               </button>
             </form>

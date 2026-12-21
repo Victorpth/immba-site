@@ -43,7 +43,7 @@ export function SearchHits({ lang, query }: { lang: Lang; query: string }) {
               {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="block px-5 py-4 hover:bg-muted/60"
             >
-              <span className="text-[11px] font-semibold tracking-[0.14em] text-burgundy uppercase">{hit.kind}</span>
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">{hit.kind}</span>
               <span className="mt-1 flex items-center gap-1 font-medium text-ink">
                 {fileKind(hit.href) && !hit.title.includes(`(${fileKind(hit.href)})`)
                   ? `${hit.title} (${fileKind(hit.href)})`

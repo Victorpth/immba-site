@@ -51,21 +51,21 @@ export function SiteHeader({ lang }: { lang: Lang }) {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-[#f6d4dc] text-[#6e243c]">
+      <div className="bg-[#e5f4f2] text-[#0c5f5a]">
         <div className="site-wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-sm leading-snug">
           <p className="min-w-0 leading-relaxed">
             {tx(lang, {
               en: "Course teaching demonstration site by Victor Pothet (not the official website)",
               zh: "Victor Pothet 課程教學示範網站（非正式官方網站）",
             })}
-            <span className="px-1.5 text-[#6e243c]/45" aria-hidden>
+            <span className="px-1.5 text-[#0c5f5a]/45" aria-hidden>
               |
             </span>
             <a
               href={official}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline decoration-[#6e243c]/35 underline-offset-4 hover:decoration-[#6e243c]"
+              className="inline-flex items-center gap-1 font-semibold underline decoration-[#0c5f5a]/35 underline-offset-4 hover:decoration-[#0c5f5a]"
             >
               {tx(lang, { en: "Official imMBA website", zh: "國際經管官方網站" })}
               <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -75,7 +75,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             type="button"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
-            className="shrink-0 rounded-full border border-[#6e243c]/40 bg-white/70 px-3 py-1.5 text-sm font-semibold hover:bg-white"
+            className="shrink-0 rounded-full border border-[#0c5f5a]/30 bg-white/80 px-3 py-1.5 text-sm font-semibold hover:bg-white"
           >
             {menuOpen
               ? tx(lang, { en: "Collapse main menu", zh: "收合主選單" })
@@ -84,7 +84,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      <div className="border-b border-[#d5e2ef] bg-[#eef3f8]">
+      <div className="border-b border-[#d5e3e1] bg-white/90 backdrop-blur">
         <div className="site-wrap flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-3">
             <Link
@@ -118,7 +118,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={tx(lang, { en: "Search", zh: "搜尋" })}
-                  className="h-11 w-full rounded-full border border-[#c5d4e4] bg-white pr-3 pl-9 text-base text-ink outline-none placeholder:text-[#3e4854] focus:border-burgundy"
+                  className="h-11 w-full rounded-full border border-[#d5e3e1] bg-[#f4f7fb] pr-3 pl-9 text-base text-ink outline-none placeholder:text-[#5c6b7a] focus:border-primary"
                 />
               </label>
             </form>
@@ -126,7 +126,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
               href={switchedPath(otherLang(lang))}
               hrefLang={otherLang(lang) === "zh" ? "zh-Hant" : "en"}
               onClick={(event) => onSwitchLanguage(event, otherLang(lang))}
-              className="inline-flex h-11 items-center rounded-full border border-[#c5d4e4] bg-white px-3 text-sm font-semibold text-ink hover:bg-[#f4f7fb]"
+              className="inline-flex h-11 items-center rounded-full border border-[#d5e3e1] bg-white px-3 text-sm font-semibold text-ink hover:bg-[#f4f7fb]"
             >
               {lang === "en" ? "中文" : "EN"}
             </Link>
@@ -155,8 +155,8 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                   const shown = openMenu === item.href;
                   const itemClass = `inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-2 text-[15px] ${
                     shown || active
-                      ? "bg-[#e7f0f8] font-semibold text-[#1d4f86]"
-                      : "text-ink hover:bg-[#f4f7fb] hover:text-[#1d4f86]"
+                      ? "bg-[#e5f4f2] font-semibold text-[#0c5f5a]"
+                      : "text-ink hover:bg-[#f4f7fb] hover:text-[#0c5f5a]"
                   }`;
                   return (
                     <div
@@ -197,7 +197,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                         </Link>
                       )}
                       {children.length > 0 && shown ? (
-                        <div className="absolute top-full left-0 z-50 min-w-56 border border-[#c5d0dc] bg-white py-1 shadow-md">
+                        <div className="absolute top-full left-0 z-50 min-w-56 rounded-2xl border border-[#d5e3e1] bg-white py-1 shadow-[0_12px_30px_rgba(27,36,51,0.1)]">
                           {children.map((child) => {
                             const childHref = withLang(lang, child.href);
                             const current = childActive(childHref);
@@ -208,8 +208,8 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                                 aria-current={current ? "page" : undefined}
                                 className={`block px-3 py-2.5 text-[15px] leading-snug ${
                                   current
-                                    ? "bg-[#f4f8fc] font-medium text-[#1d4f86]"
-                                    : "text-ink hover:bg-[#f4f8fc] hover:text-[#1d4f86]"
+                                    ? "bg-[#e5f4f2] font-medium text-[#0c5f5a]"
+                                    : "text-ink hover:bg-[#f4f7fb] hover:text-[#0c5f5a]"
                                 }`}
                               >
                                 {tx(lang, child.label)}

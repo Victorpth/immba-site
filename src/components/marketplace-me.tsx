@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 const fieldClass =
-  "mt-2 rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 
 const errorText: Record<string, { en: string; zh: string }> = {
   unauthorized: { en: "Sign in again to update the order.", zh: "請重新登入後再更新訂單。" },

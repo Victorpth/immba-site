@@ -13,9 +13,9 @@ export function PageIntro({
   lede: Bi;
 }) {
   return (
-    <header className="border-b border-border bg-cream">
-      <div className="site-wrap py-10 sm:py-14">
-        <p className="text-sm font-semibold text-burgundy uppercase">
+    <header className="border-b border-border bg-white">
+      <div className="site-wrap py-12 sm:py-16">
+        <p className="text-sm font-semibold text-primary uppercase">
           {tx(lang, eyebrow)}
         </p>
         <h1 className="mt-3 max-w-3xl text-4xl text-ink sm:text-5xl">

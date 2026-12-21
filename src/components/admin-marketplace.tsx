@@ -20,9 +20,9 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 const actionButton =
-  "inline-flex h-10 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-burgundy disabled:opacity-40";
+  "inline-flex h-10 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-primary disabled:opacity-40";
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 
 const errorText: Record<string, { en: string; zh: string }> = {
   unauthorized: { en: "Sign in again.", zh: "請重新登入。" },
@@ -355,11 +355,11 @@ export function AdminMarketplace({ lang }: { lang: Lang }) {
               return (
                 <article
                   key={order.id}
-                  className={`rounded-2xl border bg-cream p-4 ${late ? "border-[#6b4e1e]" : "border-border"}`}
+                  className={`rounded-2xl border bg-cream p-4 ${late ? "border-[#c4652e]" : "border-border"}`}
                 >
                   <p className="font-mono text-xs break-all text-muted-foreground">{order.id}</p>
                   {late ? (
-                    <p className="mt-2 text-sm font-semibold text-[#6b4e1e]">
+                    <p className="mt-2 text-sm font-semibold text-[#c4652e]">
                       {tx(lang, { en: "Waiting for payment confirmation for more than 7 days.", zh: "待確認付款已超過 7 天。" })}
                     </p>
                   ) : null}

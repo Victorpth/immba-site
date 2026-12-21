@@ -70,7 +70,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
   if (reference) {
     return (
       <div className="rounded-2xl border border-border bg-cream p-6 sm:p-8">
-        <p className="text-xs font-semibold tracking-[0.18em] text-burgundy uppercase">
+        <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
           {tx(lang, { en: "Ready to send", zh: "已備好信件" })}
         </p>
         <h2 className="mt-3 text-3xl text-ink">

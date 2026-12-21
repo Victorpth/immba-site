@@ -12,11 +12,11 @@ import { tx, type Lang } from "@/lib/i18n";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 const actionButton =
-  "inline-flex h-10 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-burgundy disabled:opacity-40";
+  "inline-flex h-10 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-primary disabled:opacity-40";
 
 const emptyForm = {
   full_name: "",
@@ -563,7 +563,7 @@ export function AdminAlumni({ lang }: { lang: Lang }) {
         </button>
       </div>
       {notice ? (
-        <p className="mt-4 text-sm text-[#1d4f86]" role="status">
+        <p className="mt-4 text-sm text-primary" role="status">
           {notice}
         </p>
       ) : null}
@@ -777,7 +777,7 @@ export function AdminAlumni({ lang }: { lang: Lang }) {
                       <button
                         type="button"
                         onClick={() => setPendingDelete(person)}
-                        className="inline-flex h-10 items-center rounded-full border border-burgundy/30 bg-white px-4 text-sm font-semibold text-burgundy hover:border-burgundy"
+                        className="inline-flex h-10 items-center rounded-full border border-burgundy/30 bg-white px-4 text-sm font-semibold text-burgundy hover:border-primary"
                       >
                         {tx(lang, { en: "Delete", zh: "刪除" })}
                       </button>
@@ -888,7 +888,7 @@ export function AdminAlumni({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+                className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
               >
                 {tx(lang, { en: "Cancel", zh: "取消" })}
               </button>
@@ -964,7 +964,7 @@ export function AdminAlumni({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setImportReport(null)}
-                className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+                className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
               >
                 {tx(lang, { en: "Cancel", zh: "取消" })}
               </button>
@@ -1020,7 +1020,7 @@ export function AdminAlumni({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
-                className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+                className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
               >
                 {tx(lang, { en: "Cancel", zh: "取消" })}
               </button>

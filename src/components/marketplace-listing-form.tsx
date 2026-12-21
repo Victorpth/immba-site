@@ -14,7 +14,7 @@ import { tx, withLang, type Lang } from "@/lib/i18n";
 import { useActionState, useState } from "react";
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 
@@ -189,7 +189,7 @@ export function MarketplaceListingForm({
         ) : null}
       </div>
       {notice ? (
-        <p className="mt-4 text-sm text-[#1d4f86]" role="status">
+        <p className="mt-4 text-sm text-primary" role="status">
           {notice}
         </p>
       ) : null}

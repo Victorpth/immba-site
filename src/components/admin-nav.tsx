@@ -14,7 +14,7 @@ export function AdminNav({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <nav aria-label={tx(lang, { en: "Back office", zh: "後台" })} className="border-b border-border bg-[#f7f4ee]">
+    <nav aria-label={tx(lang, { en: "Back office", zh: "後台" })} className="border-b border-border bg-[#f4f7fb]">
       <div className="site-wrap flex flex-wrap gap-2 py-3">
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -24,7 +24,7 @@ export function AdminNav({ lang }: { lang: Lang }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold ${
-                active ? "bg-primary text-primary-foreground" : "bg-white text-ink hover:border-burgundy border border-border"
+                active ? "bg-primary text-primary-foreground" : "bg-white text-ink hover:border-primary border border-border"
               }`}
             >
               {tx(lang, item.label)}

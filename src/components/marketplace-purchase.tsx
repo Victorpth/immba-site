@@ -8,7 +8,7 @@ import { useState } from "react";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 const stepButton =
-  "inline-flex size-11 items-center justify-center rounded-full border border-border bg-white text-lg text-ink hover:border-burgundy disabled:opacity-40";
+  "inline-flex size-11 items-center justify-center rounded-full border border-border bg-white text-lg text-ink hover:border-primary disabled:opacity-40";
 
 export function MarketplacePurchase({
   lang,
@@ -87,7 +87,7 @@ export function MarketplacePurchase({
         {tx(lang, { en: "Add to cart", zh: "加入購物車" })}
       </button>
       {added ? (
-        <p className="mt-4 text-sm text-[#1d4f86]" role="status">
+        <p className="mt-4 text-sm text-primary" role="status">
           {tx(lang, { en: "Added to cart.", zh: "已加入購物車。" })}{" "}
           <Link href={withLang(lang, "/marketplace/cart")} className="underline underline-offset-4">
             {tx(lang, { en: "View cart", zh: "查看購物車" })}

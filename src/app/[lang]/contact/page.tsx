@@ -34,7 +34,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
       <section className="site-wrap grid gap-8 py-14 lg:grid-cols-[0.8fr_1.2fr]">
         <aside className="space-y-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
               {tx(lang, { en: "Phone", zh: "電話" })}
             </p>
             <a className="mt-2 block text-2xl text-ink" href="tel:+886229052750">
@@ -42,7 +42,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             </a>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
               {tx(lang, { en: "Email", zh: "信箱" })}
             </p>
             <a className="mt-2 block text-lg text-ink" href="mailto:imMBA@mail.fju.edu.tw">
@@ -50,7 +50,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             </a>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
               {tx(lang, { en: "Visit", zh: "地址" })}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

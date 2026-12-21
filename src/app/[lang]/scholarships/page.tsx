@@ -63,7 +63,7 @@ export default async function ScholarshipsPage({ params }: { params: Promise<{ l
                 <h2 className="text-2xl text-ink">{tx(lang, row.name)}</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{tx(lang, row.note)}</p>
               </div>
-              <p className="font-display text-3xl text-burgundy">{row.amount}</p>
+              <p className="font-display text-3xl text-primary">{row.amount}</p>
             </article>
           ))}
         </div>

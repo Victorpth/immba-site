@@ -110,7 +110,7 @@ function FacultyCard({ person, lang }: { person: FacultyRecord; lang: Lang }) {
       />
       <div className="min-w-0 flex-1">
         <h3 className="font-sans text-2xl font-semibold tracking-normal text-ink sm:text-3xl">{person.name}</h3>
-        {person.title ? <p className="mt-2 text-lg text-burgundy">{person.title}</p> : null}
+        {person.title ? <p className="mt-2 text-lg text-primary">{person.title}</p> : null}
         {person.category ? <p className="mt-1 text-lg text-[#243044]">{tx(lang, categoryLabel[person.category])}</p> : null}
         {person.research_fields ? <p className="mt-4 text-lg leading-relaxed text-foreground">{person.research_fields}</p> : null}
         {person.education ? <p className="mt-3 text-lg leading-relaxed text-[#243044]">{person.education}</p> : null}

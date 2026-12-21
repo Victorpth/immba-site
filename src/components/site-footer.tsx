@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   return (
-    <footer className="mt-auto bg-ink text-cream">
+    <footer className="mt-auto bg-[#1b2433] text-cream">
       <div className="site-wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link href={withLang(lang, "/")} className="flex items-center gap-3">

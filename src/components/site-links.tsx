@@ -53,7 +53,7 @@ export function ResourceLink({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex items-center gap-1 text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86] hover:decoration-[#1d4f86] ${className}`}
+      className={`inline-flex items-center gap-1 text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary hover:decoration-primary ${className}`}
     >
       <span>
         {children}
@@ -103,7 +103,7 @@ export function TextLink({
   return (
     <Link
       href={href}
-      className={`text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86] hover:decoration-[#1d4f86] ${className}`}
+      className={`text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary hover:decoration-primary ${className}`}
     >
       {children}
     </Link>

@@ -30,7 +30,7 @@ export default async function SearchPage({
 
   return (
     <section className="site-wrap py-14">
-      <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+      <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
         {tx(lang, { en: "Search", zh: "搜尋" })}
       </p>
       <h1 className="mt-3 text-4xl text-ink">
@@ -58,7 +58,7 @@ export default async function SearchPage({
             <Link
               key={item.href}
               href={withLang(lang, item.href)}
-              className="text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+              className="text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
             >
               {lang === "zh" ? item.zh : item.en}
             </Link>

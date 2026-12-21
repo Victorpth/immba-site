@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from "react";
 const primaryButton =
   "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
 const stepButton =
-  "inline-flex size-10 items-center justify-center rounded-full border border-border bg-white text-lg text-ink hover:border-burgundy disabled:opacity-40";
+  "inline-flex size-10 items-center justify-center rounded-full border border-border bg-white text-lg text-ink hover:border-primary disabled:opacity-40";
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 
 const errorText: Record<string, { en: string; zh: string }> = {
   unauthorized: { en: "Sign in again to place the order.", zh: "請重新登入後再下單。" },
@@ -345,7 +345,7 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
         </p>
       ) : null}
       {notice ? (
-        <p className="mt-4 text-sm text-[#1d4f86]" role="status">
+        <p className="mt-4 text-sm text-primary" role="status">
           {notice}
         </p>
       ) : null}

@@ -120,7 +120,7 @@ export default async function DualDegreePage({ params }: { params: Promise<{ lan
         <div className="site-wrap grid gap-6 py-14">
           {partners.map((partner) => (
             <article key={partner.name} className="interactive-card rounded-2xl border-border bg-cream p-6 lg:p-8">
-              <p className="text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">{tx(lang, partner.place)}</p>
+              <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{tx(lang, partner.place)}</p>
               <h2 className="mt-2 text-3xl text-ink">{partner.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{partner.degree}</p>
               <ul className="mt-5 grid gap-2 text-sm leading-relaxed text-foreground md:grid-cols-2">

@@ -3,11 +3,11 @@ import { formatDate, tx, withLang, type Lang } from "@/lib/i18n";
 import Link from "next/link";
 
 const tone: Record<NewsItem["category"], string> = {
-  admissions: "bg-burgundy",
+  admissions: "bg-primary",
   courses: "bg-ink",
-  partnerships: "bg-[#1e3d34]",
-  campus: "bg-[#6a4a32]",
-  careers: "bg-[#1d3557]",
+  partnerships: "bg-[#0c5f5a]",
+  campus: "bg-[#c4652e]",
+  careers: "bg-[#1b2433]",
 };
 
 export function NewsCard({ item, lang, featured = false }: { item: NewsItem; lang: Lang; featured?: boolean }) {
@@ -29,7 +29,7 @@ export function NewsCard({ item, lang, featured = false }: { item: NewsItem; lan
           {formatDate(lang, item.date)}
           {item.pinned ? ` · ${tx(lang, { en: "Pinned", zh: "置頂" })}` : ""}
         </p>
-        <h2 className="mt-2 text-2xl leading-snug text-ink group-hover:text-burgundy">{tx(lang, item.title)}</h2>
+        <h2 className="mt-2 text-2xl leading-snug text-ink group-hover:text-primary">{tx(lang, item.title)}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tx(lang, item.summary)}</p>
       </div>
     </Link>

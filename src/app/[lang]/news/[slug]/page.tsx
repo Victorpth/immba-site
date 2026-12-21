@@ -36,7 +36,7 @@ export default async function NewsDetailPage({
     <article>
       <header className="border-b border-border bg-cream">
         <div className="site-wrap py-14 sm:py-20">
-          <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             {tx(lang, categoryLabel[item.category])} · {formatDate(lang, item.date)}
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl leading-tight text-ink sm:text-5xl">{tx(lang, item.title)}</h1>
@@ -58,7 +58,7 @@ export default async function NewsDetailPage({
                     {fileKind(link.href) ? (
                       <ResourceLink href={link.href}>{label}</ResourceLink>
                     ) : external ? (
-                      <ExternalLink href={link.href} className="text-burgundy">
+                      <ExternalLink href={link.href} className="text-primary">
                         {label}
                       </ExternalLink>
                     ) : (

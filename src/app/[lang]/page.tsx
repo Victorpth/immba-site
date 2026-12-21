@@ -74,7 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           WITH imMBA
         </p>
         <div className="site-wrap py-16 lg:py-24">
-          <p className="text-xs font-semibold tracking-[0.22em] text-burgundy uppercase">
+          <p className="text-xs font-semibold tracking-[0.22em] text-primary uppercase">
             {tx(lang, { en: "New Taipei City · Taught in English", zh: "新北市 · 全英語授課" })}
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl text-ink sm:text-5xl lg:text-6xl">
@@ -104,7 +104,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </TextLink>
           </div>
           <div className="mt-8">
-            <p className="text-xs font-semibold tracking-[0.18em] text-burgundy uppercase">
+            <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
               {tx(lang, { en: "The program in numbers", zh: "學程一覽" })}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
@@ -123,7 +123,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="site-wrap py-12 sm:py-16">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+              <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
                 {tx(lang, { en: "Announcements", zh: "公告" })}
               </p>
               <h2 className="mt-3 text-4xl text-ink">{tx(lang, { en: "Latest from the office", zh: "所辦最新消息" })}</h2>
@@ -142,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="site-wrap py-16 sm:py-20">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+            <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
               {tx(lang, { en: "The program", zh: "學程" })}
             </p>
             <h2 className="mt-3 max-w-lg text-4xl text-ink">
@@ -161,7 +161,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               className="interactive-card group rounded-2xl border-border bg-cream p-6"
             >
               <p className="text-xs text-gold">0{index + 1}</p>
-              <h3 className="mt-3 text-2xl text-ink group-hover:text-burgundy">
+              <h3 className="mt-3 text-2xl text-ink group-hover:text-primary">
                 {lang === "zh" ? pillar.zhTitle : pillar.enTitle}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -174,14 +174,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       <section className="border-y border-border bg-cream/60">
         <div className="site-wrap py-16 sm:py-20">
-          <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             {tx(lang, { en: "On this site", zh: "本站導覽" })}
           </p>
           <h2 className="mt-3 text-4xl text-ink">{tx(lang, { en: "About, admissions, and courses", zh: "關於、招生與課程" })}</h2>
           <div className="mt-10 space-y-10">
             {menuGroups.map((group) => (
               <div key={group.href}>
-                <h3 className="text-sm font-semibold tracking-[0.16em] text-burgundy uppercase">{tx(lang, group.label)}</h3>
+                <h3 className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">{tx(lang, group.label)}</h3>
                 <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {group.children?.map((child) => (
                     <Link
@@ -202,7 +202,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       <section className="border-t border-border bg-cream/40">
         <div className="site-wrap py-16 sm:py-20">
-          <p className="text-xs font-semibold tracking-[0.2em] text-burgundy uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             {tx(lang, { en: "Second year abroad", zh: "第二年在國外" })}
           </p>
           <h2 className="mt-3 max-w-xl text-4xl text-ink">

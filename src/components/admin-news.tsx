@@ -15,7 +15,7 @@ import { translateTexts } from "@/lib/translate-client";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 
 type Locks = Record<Lang, { title: boolean; content: boolean }>;
 
@@ -55,7 +55,7 @@ function compressPhoto(file: File): Promise<string> {
 function SyncNote({ item, lang }: { item: Pick<Announcement, "title" | "content" | "sync">; lang: Lang }) {
   const synced = isSynchronized(item);
   return (
-    <p className={`text-sm font-semibold ${synced ? "text-[#1d4f86]" : "text-burgundy"}`}>
+    <p className={`text-sm font-semibold ${synced ? "text-primary" : "text-burgundy"}`}>
       {synced
         ? tx(lang, { en: "Synchronized", zh: "已同步" })
         : tx(lang, { en: "Not synchronized", zh: "尚未同步" })}
@@ -334,7 +334,7 @@ function AnnouncementEditor({
             <button
               type="button"
               onClick={() => setDraft((item) => ({ ...item, imageUrl: "" }))}
-              className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+              className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
             >
               {tx(lang, { en: "Remove photo", zh: "移除照片" })}
             </button>
@@ -348,7 +348,7 @@ function AnnouncementEditor({
             type="checkbox"
             checked={autoTranslate}
             onChange={(event) => setAutoTranslate(event.target.checked)}
-            className="size-4 accent-[#6e243c]"
+            className="size-4 accent-[#0f8f86]"
           />
           {tx(lang, { en: "Automatic translation", zh: "自動翻譯" })}
         </label>
@@ -357,7 +357,7 @@ function AnnouncementEditor({
           <select
             value={sourceLang}
             onChange={(event) => setSourceLang(event.target.value as Lang)}
-            className="rounded-lg border border-input bg-white px-2 py-1 text-sm outline-none focus:border-burgundy"
+            className="rounded-lg border border-input bg-white px-2 py-1 text-sm outline-none focus:border-primary"
           >
             <option value="zh">{tx(lang, { en: "Chinese", zh: "中文" })}</option>
             <option value="en">{tx(lang, { en: "English", zh: "英文" })}</option>
@@ -369,7 +369,7 @@ function AnnouncementEditor({
             forceRef.current = true;
             setTick((count) => count + 1);
           }}
-          className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+          className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
         >
           {tx(lang, { en: "Translate again", zh: "重新翻譯" })}
         </button>
@@ -384,7 +384,7 @@ function AnnouncementEditor({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <fieldset className="rounded-2xl border border-border p-4">
-          <legend className="px-1 text-sm font-semibold tracking-[0.14em] text-burgundy uppercase">中文</legend>
+          <legend className="px-1 text-sm font-semibold tracking-[0.14em] text-primary uppercase">中文</legend>
           <label className="mt-2 block text-sm font-semibold text-ink">
             {tx(lang, { en: "Chinese title", zh: "中文標題" })}
             <input
@@ -404,7 +404,7 @@ function AnnouncementEditor({
           </label>
         </fieldset>
         <fieldset className="rounded-2xl border border-border p-4">
-          <legend className="px-1 text-sm font-semibold tracking-[0.14em] text-burgundy uppercase">English</legend>
+          <legend className="px-1 text-sm font-semibold tracking-[0.14em] text-primary uppercase">English</legend>
           <label className="mt-2 block text-sm font-semibold text-ink">
             {tx(lang, { en: "English title", zh: "英文標題" })}
             <input
@@ -432,7 +432,7 @@ function AnnouncementEditor({
             <button
               type="button"
               onClick={markSynchronized}
-              className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+              className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
             >
               {tx(lang, { en: "Mark both versions as synchronized", zh: "將兩邊標示為已同步" })}
             </button>
@@ -443,11 +443,11 @@ function AnnouncementEditor({
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">中文</p>
+            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">中文</p>
             <AnnouncementCard item={draft} lang="zh" />
           </div>
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-burgundy uppercase">English</p>
+            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">English</p>
             <AnnouncementCard item={draft} lang="en" />
           </div>
         </div>
@@ -477,7 +477,7 @@ function AnnouncementEditor({
         <button
           type="button"
           onClick={onCancel}
-          className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+          className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
         >
           {tx(lang, { en: "Cancel", zh: "取消" })}
         </button>
@@ -558,7 +558,7 @@ export function AdminNewsManager({ lang }: { lang: Lang }) {
           {tx(lang, { en: "New announcement", zh: "新增公告" })}
         </button>
       </div>
-      {notice ? <p className="mt-4 text-sm text-[#1d4f86]">{notice}</p> : null}
+      {notice ? <p className="mt-4 text-sm text-primary">{notice}</p> : null}
 
       {draft ? (
         <div className="mt-8">
@@ -593,7 +593,7 @@ export function AdminNewsManager({ lang }: { lang: Lang }) {
                     ? tx(lang, { en: "Published", zh: "已發布" })
                     : tx(lang, { en: "Draft", zh: "草稿" })}
                   {" · "}
-                  <span className={isSynchronized(item) ? "text-[#1d4f86]" : "text-burgundy"}>
+                  <span className={isSynchronized(item) ? "text-primary" : "text-burgundy"}>
                     {isSynchronized(item)
                       ? tx(lang, { en: "Synchronized", zh: "已同步" })
                       : tx(lang, { en: "Not synchronized", zh: "尚未同步" })}
@@ -609,14 +609,14 @@ export function AdminNewsManager({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+                  className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
                 >
                   {tx(lang, { en: "Edit", zh: "編輯" })}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPendingDelete(item)}
-                  className="text-sm font-semibold text-burgundy underline decoration-burgundy/30 underline-offset-4 hover:decoration-burgundy"
+                  className="text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
                 >
                   {tx(lang, { en: "Delete", zh: "刪除" })}
                 </button>
@@ -650,7 +650,7 @@ export function AdminNewsManager({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
-                className="text-sm font-semibold text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]"
+                className="text-sm font-semibold text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary"
               >
                 {tx(lang, { en: "Cancel", zh: "取消" })}
               </button>

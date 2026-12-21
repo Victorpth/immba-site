@@ -35,10 +35,10 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ lan
       />
 
       <nav aria-label={tx(lang, { en: "On this page", zh: "本頁目錄" })} className="site-wrap flex gap-6 py-6 text-sm">
-        <a href="#international" className="text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]">
+        <a href="#international" className="text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary">
           {tx(lang, { en: "International students", zh: "外國學生" })}
         </a>
-        <a href="#local" className="text-ink underline decoration-[#c5d0dc] underline-offset-4 hover:text-[#1d4f86]">
+        <a href="#local" className="text-ink underline decoration-[#d5e3e1] underline-offset-4 hover:text-primary">
           {tx(lang, { en: "Local students", zh: "本地生" })}
         </a>
       </nav>

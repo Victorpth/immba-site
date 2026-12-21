@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
+  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary";
 
 const teachingAccounts = [
   {
@@ -134,7 +134,7 @@ function AuthFields({
           />
         </label>
       ) : null}
-      {text ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-[#1d4f86]"}`}>{text}</p> : null}
+      {text ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-primary"}`}>{text}</p> : null}
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className={submitClass}>
           {children}
@@ -203,13 +203,13 @@ function PasswordField({
           autoComplete={autoComplete}
           required
           minLength={8}
-          className="w-full rounded-xl border border-input bg-white py-2 pr-20 pl-3 text-sm text-ink outline-none focus:border-burgundy"
+          className="w-full rounded-xl border border-input bg-white py-2 pr-20 pl-3 text-sm text-ink outline-none focus:border-primary"
         />
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-pressed={visible}
-          className="absolute top-1/2 right-3 -translate-y-1/2 text-sm font-semibold text-burgundy underline underline-offset-2"
+          className="absolute top-1/2 right-3 -translate-y-1/2 text-sm font-semibold text-primary underline underline-offset-2"
         >
           {visible ? tx(lang, { en: "Hide", zh: "隱藏" }) : tx(lang, { en: "Show", zh: "顯示" })}
         </button>
@@ -252,7 +252,7 @@ export function AuthSignupForm({ lang, accountType = "buyer" }: { lang: Lang; ac
           label={{ en: "Confirm password", zh: "確認密碼" }}
           autoComplete="new-password"
         />
-        {text ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-[#1d4f86]"}`}>{text}</p> : null}
+        {text ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-primary"}`}>{text}</p> : null}
         <div className="mt-6">
           <button type="submit" disabled={pending} className={submitClass}>
             {tx(lang, { en: "Create account", zh: "建立帳號" })}
@@ -294,7 +294,7 @@ export function AuthResetForm({ lang }: { lang: Lang }) {
           {tx(lang, { en: "New password", zh: "新密碼" })}
           <input name="password" type="password" autoComplete="new-password" required minLength={8} className={fieldClass} />
         </label>
-        {notice(lang, state) ? <p className="mt-4 text-sm text-burgundy">{notice(lang, state)}</p> : null}
+        {notice(lang, state) ? <p className={`mt-4 text-sm ${state.error ? "text-burgundy" : "text-primary"}`}>{notice(lang, state)}</p> : null}
         <button type="submit" disabled={pending} className={`${submitClass} mt-6`}>
           {tx(lang, { en: "Save password", zh: "儲存密碼" })}
         </button>

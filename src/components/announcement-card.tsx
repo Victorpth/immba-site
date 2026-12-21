@@ -23,11 +23,11 @@ export function AnnouncementCard({ item, lang }: { item: Announcement; lang: Lan
       </div>
       {item.linkUrl ? (
         external ? (
-          <ExternalLink href={item.linkUrl} className="shrink-0 text-sm font-medium text-[#1d4f86]">
+          <ExternalLink href={item.linkUrl} className="shrink-0 text-sm font-medium text-primary">
             {tx(lang, { en: "View Details", zh: "查看詳情" })}
           </ExternalLink>
         ) : (
-          <TextLink href={withLang(lang, item.linkUrl)} className="shrink-0 text-sm font-medium text-[#1d4f86]">
+          <TextLink href={withLang(lang, item.linkUrl)} className="shrink-0 text-sm font-medium text-primary">
             {tx(lang, { en: "View Details", zh: "查看詳情" })}
           </TextLink>
         )
