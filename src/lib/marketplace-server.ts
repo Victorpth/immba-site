@@ -316,6 +316,7 @@ const orderErrors = [
   "seller_not_allowed",
   "invalid_delivery",
   "invalid_meeting",
+  "meeting_setup_required",
   "empty_order",
   "invalid_item",
   "duplicate_listing",
@@ -412,33 +413,45 @@ export async function placeMarketplaceOrders(
   }
 
   const supabase = createSupabaseServer();
-  let meetingReady = false;
-  try {
-    meetingReady = (await listMeetingPoints()).length > 0;
-  } catch {
-    meetingReady = false;
-  }
   const placed: PlacedOrder[] = [];
   const failed: FailedOrder[] = [];
   for (const group of groups) {
-    if (group.delivery_mode === "pickup" && meetingReady && (!group.meeting_point_id || !group.meeting_on)) {
-      return { ok: false, error: "invalid_meeting", status: 400 };
+    let data: unknown = null;
+    let error: { message?: string; details?: string | null } | null = null;
+    if (group.delivery_mode === "pickup") {
+      if (!group.meeting_address || !group.meeting_on) {
+        return { ok: false, error: "invalid_meeting", status: 400 };
+      }
+      const clicked =
+        group.meeting_latitude !== null && group.meeting_longitude !== null
+          ? await reverseGeocodeMeetingPoint(group.meeting_latitude, group.meeting_longitude)
+          : null;
+      const place = clicked ?? (await geocodeMeetingAddress(group.meeting_address));
+      if (!place) return { ok: false, error: "invalid_meeting", status: 400 };
+      const created = await supabase.rpc("create_marketplace_address_order", {
+        p_buyer_id: userId,
+        p_seller_id: group.seller_id,
+        p_items: group.items,
+        p_meeting_address: place.address,
+        p_meeting_latitude: place.latitude,
+        p_meeting_longitude: place.longitude,
+        p_meeting_on: group.meeting_on,
+      });
+      data = created.data;
+      error = created.error;
+      if (error && `${error.message ?? ""}`.includes("create_marketplace_address_order")) {
+        return { ok: false, error: "meeting_setup_required", status: 503 };
+      }
+    } else {
+      const created = await supabase.rpc("create_marketplace_order", {
+        p_buyer_id: userId,
+        p_seller_id: group.seller_id,
+        p_delivery_mode: group.delivery_mode,
+        p_items: group.items,
+      });
+      data = created.data;
+      error = created.error;
     }
-    const { data, error } = group.delivery_mode === "pickup" && group.meeting_point_id && group.meeting_on
-      ? await supabase.rpc("create_marketplace_order", {
-          p_buyer_id: userId,
-          p_seller_id: group.seller_id,
-          p_delivery_mode: group.delivery_mode,
-          p_items: group.items,
-          p_meeting_point_id: group.meeting_point_id,
-          p_meeting_on: group.meeting_on,
-        })
-      : await supabase.rpc("create_marketplace_order", {
-          p_buyer_id: userId,
-          p_seller_id: group.seller_id,
-          p_delivery_mode: group.delivery_mode,
-          p_items: group.items,
-        });
     const orderId = asText(data);
     if (error || !orderId) {
       failed.push({ seller_id: group.seller_id, error: error ? orderErrorCode(error) : "save_failed" });
@@ -598,13 +611,13 @@ export async function updateListing(
 }
 
 const orderColumns =
-  "id, buyer_id, seller_id, buyer_name, seller_name, items_subtotal_twd, delivery_fee_twd, delivery_mode, meeting_on, meeting_name_en, meeting_name_zh, total_twd, status, created_at, updated_at, order_items(title_en, title_zh, quantity, unit_price_twd)";
+  "id, buyer_id, seller_id, buyer_name, seller_name, items_subtotal_twd, delivery_fee_twd, delivery_mode, meeting_on, meeting_address, meeting_name_en, meeting_name_zh, total_twd, status, created_at, updated_at, order_items(title_en, title_zh, quantity, unit_price_twd)";
 const orderColumnsLegacy =
   "id, buyer_id, seller_id, buyer_name, seller_name, items_subtotal_twd, delivery_fee_twd, total_twd, status, created_at, updated_at, order_items(title_en, title_zh, quantity, unit_price_twd)";
 
 function missingMeetingColumns(error: { message?: string } | null) {
   const message = error?.message ?? "";
-  return message.includes("meeting_on") || message.includes("delivery_mode") || message.includes("meeting_name");
+  return message.includes("meeting_on") || message.includes("meeting_address") || message.includes("delivery_mode") || message.includes("meeting_name");
 }
 
 function toOrderItem(value: unknown): MarketplaceOrderItem | null {
@@ -626,8 +639,9 @@ function toOrder(row: Record<string, unknown>): MarketplaceOrder | null {
   const deliveryFee = asInt(row.delivery_fee_twd);
   const deliveryMode = row.delivery_mode === "pickup" || row.delivery_mode === "home" ? row.delivery_mode : null;
   const meetingOn = asText(row.meeting_on);
-  const meetingNameEn = asText(row.meeting_name_en);
-  const meetingNameZh = asText(row.meeting_name_zh);
+  const meetingAddress = asText(row.meeting_address);
+  const meetingNameEn = asText(row.meeting_name_en) ?? meetingAddress;
+  const meetingNameZh = asText(row.meeting_name_zh) ?? meetingAddress;
   const total = asInt(row.total_twd);
   const status = asText(row.status);
   const createdAt = asText(row.created_at);
@@ -649,6 +663,7 @@ function toOrder(row: Record<string, unknown>): MarketplaceOrder | null {
     delivery_fee_twd: deliveryFee,
     delivery_mode: deliveryMode,
     meeting_on: meetingOn,
+    meeting_address: meetingAddress,
     meeting_name_en: meetingNameEn,
     meeting_name_zh: meetingNameZh,
     total_twd: total,
@@ -903,6 +918,49 @@ export type MeetingPoint = {
   latitude: number;
   longitude: number;
 };
+
+export async function geocodeMeetingAddress(address: string) {
+  const query = address.trim();
+  if (query.length < 3 || query.length > 300) return null;
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("limit", "1");
+  url.searchParams.set("q", query);
+  const response = await fetch(url, {
+    headers: { "User-Agent": "immba-prime-marketplace/1.0 (teaching site)" },
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  const body: unknown = await response.json().catch(() => null);
+  if (!Array.isArray(body) || !body[0] || typeof body[0] !== "object") return null;
+  const row = body[0] as { lat?: unknown; lon?: unknown; display_name?: unknown };
+  const latitude = typeof row.lat === "string" ? Number(row.lat) : null;
+  const longitude = typeof row.lon === "string" ? Number(row.lon) : null;
+  const label = typeof row.display_name === "string" ? row.display_name.trim() : "";
+  if (!label || latitude === null || longitude === null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return { address: label.slice(0, 300), latitude, longitude };
+}
+
+export async function reverseGeocodeMeetingPoint(latitude: number, longitude: number) {
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) return null;
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) return null;
+  const url = new URL("https://nominatim.openstreetmap.org/reverse");
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("lat", String(latitude));
+  url.searchParams.set("lon", String(longitude));
+  const response = await fetch(url, {
+    headers: { "User-Agent": "immba-prime-marketplace/1.0 (teaching site)" },
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  const body: unknown = await response.json().catch(() => null);
+  if (!body || typeof body !== "object") return null;
+  const label = typeof (body as { display_name?: unknown }).display_name === "string"
+    ? (body as { display_name: string }).display_name.trim()
+    : "";
+  if (label.length < 3) return null;
+  return { address: label.slice(0, 300), latitude, longitude };
+}
 
 export async function listMeetingPoints(): Promise<MeetingPoint[]> {
   const supabase = createSupabaseServer();

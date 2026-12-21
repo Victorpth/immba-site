@@ -34,8 +34,8 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
         eyebrow={{ en: "Marketplace", zh: "教材市集" }}
         title={{ en: "Cart.", zh: "購物車。" }}
         lede={{
-          en: "Pickup is free and needs a meeting point and a date. Home delivery is NT$80. Each seller is a separate order.",
-          zh: "面交免費，需選擇地點和日期。宅配 80 元。每位賣家各自成立一筆訂單。",
+          en: "Pickup is free. Type a meeting address, or click the map. Choose a date and the forecast appears. Home delivery is NT$80.",
+          zh: "面交免費。可輸入面交地址，或點地圖選點。選好日期後會顯示天氣預報。宅配 80 元。",
         }}
       />
       {sellerOnly ? (

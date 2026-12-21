@@ -165,7 +165,9 @@ export type CheckoutItem = { listing_id: string; quantity: number };
 export type CheckoutGroup = {
   seller_id: string;
   delivery_mode: "pickup" | "home";
-  meeting_point_id: string | null;
+  meeting_address: string | null;
+  meeting_latitude: number | null;
+  meeting_longitude: number | null;
   meeting_on: string | null;
   items: CheckoutItem[];
 };
@@ -204,21 +206,33 @@ export function parseCheckout(
     const row = group as {
       seller_id?: unknown;
       delivery_mode?: unknown;
-      meeting_point_id?: unknown;
+      meeting_address?: unknown;
+      meeting_latitude?: unknown;
+      meeting_longitude?: unknown;
       meeting_on?: unknown;
       items?: unknown;
     };
     const sellerId = typeof row.seller_id === "string" ? row.seller_id : "";
     if (!isListingId(sellerId)) return { ok: false, error: "invalid_request" };
     if (row.delivery_mode !== "pickup" && row.delivery_mode !== "home") return { ok: false, error: "invalid_delivery" };
-    const meetingPointId = typeof row.meeting_point_id === "string" ? row.meeting_point_id : "";
+    const meetingAddress = typeof row.meeting_address === "string" ? row.meeting_address.trim() : "";
     const meetingOn = typeof row.meeting_on === "string" ? row.meeting_on.trim() : "";
+    const meetingLatitude = typeof row.meeting_latitude === "number" && Number.isFinite(row.meeting_latitude) ? row.meeting_latitude : null;
+    const meetingLongitude = typeof row.meeting_longitude === "number" && Number.isFinite(row.meeting_longitude) ? row.meeting_longitude : null;
+    const hasPoint = meetingLatitude !== null || meetingLongitude !== null;
+    const pointOk =
+      meetingLatitude !== null &&
+      meetingLongitude !== null &&
+      meetingLatitude >= -90 &&
+      meetingLatitude <= 90 &&
+      meetingLongitude >= -180 &&
+      meetingLongitude <= 180;
     if (row.delivery_mode === "pickup") {
-      const partial = Boolean(meetingPointId || meetingOn);
-      if (partial && (!isListingId(meetingPointId) || !datePattern.test(meetingOn) || meetingOn < taipeiToday())) {
+      if (meetingAddress.length < 3 || meetingAddress.length > 300 || !datePattern.test(meetingOn) || meetingOn < taipeiToday()) {
         return { ok: false, error: "invalid_meeting" };
       }
-    } else if (meetingPointId || meetingOn) {
+      if (hasPoint && !pointOk) return { ok: false, error: "invalid_meeting" };
+    } else if (meetingAddress || meetingOn || hasPoint) {
       return { ok: false, error: "invalid_meeting" };
     }
     if (!Array.isArray(row.items) || row.items.length === 0) return { ok: false, error: "empty_order" };
@@ -238,8 +252,10 @@ export function parseCheckout(
     groups.push({
       seller_id: sellerId,
       delivery_mode: row.delivery_mode,
-      meeting_point_id: row.delivery_mode === "pickup" && meetingPointId ? meetingPointId : null,
-      meeting_on: row.delivery_mode === "pickup" && meetingOn ? meetingOn : null,
+      meeting_address: row.delivery_mode === "pickup" ? meetingAddress : null,
+      meeting_latitude: row.delivery_mode === "pickup" && pointOk ? meetingLatitude : null,
+      meeting_longitude: row.delivery_mode === "pickup" && pointOk ? meetingLongitude : null,
+      meeting_on: row.delivery_mode === "pickup" ? meetingOn : null,
       items,
     });
   }
@@ -275,6 +291,7 @@ export type MarketplaceOrder = {
   delivery_fee_twd: number;
   delivery_mode: "pickup" | "home" | null;
   meeting_on: string | null;
+  meeting_address: string | null;
   meeting_name_en: string | null;
   meeting_name_zh: string | null;
   total_twd: number;

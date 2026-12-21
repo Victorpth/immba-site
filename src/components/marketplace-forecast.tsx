@@ -163,9 +163,12 @@ export function MarketplaceForecast({
           {days.map((day) => (
             <li
               key={day.date}
-              className={`rounded-lg px-2 py-2 text-sm text-ink ${best.has(day.date) ? "bg-cream" : ""}`}
+              className={`rounded-lg px-2 py-2 text-sm text-ink ${day.date === chosenDate || best.has(day.date) ? "bg-cream" : ""}`}
             >
               <span className="font-semibold">{formatDate(lang, day.date)}</span>
+              {day.date === chosenDate ? (
+                <span className="ml-2 text-xs font-semibold text-burgundy">{tx(lang, { en: "Chosen day", zh: "所選日期" })}</span>
+              ) : null}
               {best.has(day.date) ? (
                 <span className="ml-2 text-xs font-semibold text-burgundy">{tx(lang, { en: "Better day", zh: "較適合的日子" })}</span>
               ) : null}
