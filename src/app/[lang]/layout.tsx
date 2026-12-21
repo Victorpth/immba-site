@@ -1,3 +1,4 @@
+import { CurrencyProvider } from "@/components/currency-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SetLang } from "@/components/set-lang";
@@ -48,7 +49,9 @@ export default async function LangLayout({
       </a>
       <SetLang lang={lang} />
       <SiteHeader lang={lang} />
-      <main id="content" className="flex-1">{children}</main>
+      <main id="content" className="flex-1">
+        <CurrencyProvider lang={lang}>{children}</CurrencyProvider>
+      </main>
       <SiteFooter lang={lang} />
     </div>
   );

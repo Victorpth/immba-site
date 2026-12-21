@@ -1,11 +1,11 @@
 "use client";
 
+import { ConvertedPrice } from "@/components/converted-price";
 import { MarketplacePhoto } from "@/components/marketplace-photo";
 import { TextLink } from "@/components/site-links";
 import { tx, withLang, type Lang } from "@/lib/i18n";
 import {
   categoryLabel,
-  formatTwd,
   listingCategories,
   stockLabel,
   type ListingCategory,
@@ -369,7 +369,7 @@ export function MarketplaceList({
                     className="block aspect-[4/3] w-full rounded-xl object-cover"
                   />
                   <h3 className="mt-4 text-xl text-ink">{itemTitle}</h3>
-                  <p className="mt-2 text-sm font-semibold text-ink">{formatTwd(listing.price_twd)}</p>
+                  <ConvertedPrice amount={listing.price_twd} className="mt-2 block text-sm font-semibold text-ink" />
                   <p className={`mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${stockClass(listing.quantity)}`}>
                     {tx(lang, stockLabel(listing.quantity))}
                   </p>

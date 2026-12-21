@@ -1,3 +1,5 @@
+import { ConvertedPrice } from "@/components/converted-price";
+import { CurrencyBar } from "@/components/currency-bar";
 import { MarketplacePhoto } from "@/components/marketplace-photo";
 import { MarketplacePurchase } from "@/components/marketplace-purchase";
 import { PageIntro } from "@/components/page-intro";
@@ -5,7 +7,7 @@ import { TextLink } from "@/components/site-links";
 import { getAccess } from "@/lib/auth-access";
 import { tx, isLang, withLang } from "@/lib/i18n";
 import { canBuy } from "@/lib/marketplace-account";
-import { categoryLabel, conditionLabel, formatTwd, isListingId, stockLabel } from "@/lib/marketplace-record";
+import { categoryLabel, conditionLabel, isListingId, stockLabel } from "@/lib/marketplace-record";
 import { getListing, getMarketplaceProfile } from "@/lib/marketplace-server";
 import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
@@ -48,7 +50,8 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
       <section className="site-wrap grid gap-8 py-14 md:grid-cols-[16rem_1fr]">
         <MarketplacePhoto src={listing.image_url} alt={itemTitle} className="aspect-[4/3] w-full rounded-2xl object-cover" />
         <div>
-          <p className="text-2xl text-ink">{formatTwd(listing.price_twd)}</p>
+          <CurrencyBar />
+          <ConvertedPrice amount={listing.price_twd} className="mt-6 block text-2xl text-ink" />
           <p className="mt-3 inline-flex rounded-full border border-border px-3 py-1 text-xs font-semibold text-ink">
             {tx(lang, stockLabel(listing.quantity))}
           </p>

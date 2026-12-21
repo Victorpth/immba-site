@@ -1,7 +1,10 @@
+import { ConvertedPrice } from "@/components/converted-price";
+import { CurrencyBar } from "@/components/currency-bar";
 import { DocList } from "@/components/doc-list";
 import { PageIntro } from "@/components/page-intro";
 import { TextLink } from "@/components/site-links";
 import { isLang, tx, withLang } from "@/lib/i18n";
+import { parseNtAmount } from "@/lib/fx";
 import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
 
@@ -56,16 +59,24 @@ export default async function ScholarshipsPage({ params }: { params: Promise<{ l
         }}
       />
       <section className="site-wrap py-14">
-        <div className="grid gap-4">
-          {rows.map((row) => (
+        <CurrencyBar />
+        <div className="mt-6 grid gap-4">
+          {rows.map((row) => {
+            const amount = parseNtAmount(row.amount);
+            return (
             <article key={row.amount + row.name.en} className="grid gap-3 rounded-2xl border border-border bg-cream p-6 md:grid-cols-[1fr_auto] md:items-center">
               <div>
                 <h2 className="text-2xl text-ink">{tx(lang, row.name)}</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{tx(lang, row.note)}</p>
               </div>
-              <p className="font-display text-3xl text-primary">{row.amount}</p>
+              {amount === null ? (
+                <p className="font-display text-3xl text-primary">{row.amount}</p>
+              ) : (
+                <ConvertedPrice amount={amount} className="font-display text-3xl text-primary" convertedClassName="mt-1 block font-sans text-sm font-normal text-muted-foreground" />
+              )}
             </article>
-          ))}
+            );
+          })}
         </div>
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {tx(lang, {

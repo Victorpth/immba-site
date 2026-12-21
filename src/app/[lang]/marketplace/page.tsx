@@ -1,3 +1,4 @@
+import { CurrencyBar } from "@/components/currency-bar";
 import { MarketplaceList } from "@/components/marketplace-list";
 import { PageIntro } from "@/components/page-intro";
 import { ActionLink, TextLink } from "@/components/site-links";
@@ -81,6 +82,9 @@ export default async function MarketplacePage({ params }: { params: Promise<{ la
       <section className="site-wrap pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-3xl text-ink">{tx(lang, { en: "For sale", zh: "在售教材" })}</h2>
+        </div>
+        <div className="mt-6">
+          <CurrencyBar />
         </div>
         {listingsUnavailable ? (
           <p className="mt-6 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { CurrencyBar } from "@/components/currency-bar";
 import { MarketplaceCart } from "@/components/marketplace-cart";
 import { PageIntro } from "@/components/page-intro";
 import { getAccess } from "@/lib/auth-access";
@@ -54,7 +55,12 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
           </form>
         </section>
       ) : (
-        <MarketplaceCart lang={raw} />
+        <>
+          <div className="site-wrap max-w-3xl pt-10">
+            <CurrencyBar />
+          </div>
+          <MarketplaceCart lang={raw} />
+        </>
       )}
     </>
   );

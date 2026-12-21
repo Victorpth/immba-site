@@ -4,6 +4,7 @@ import { MarketplaceMeeting, type ResolvedPlace } from "@/components/marketplace
 import { MarketplacePhoto } from "@/components/marketplace-photo";
 import { TextLink } from "@/components/site-links";
 import { readCart, writeCart } from "@/lib/marketplace-cart";
+import { ConvertedPrice } from "@/components/converted-price";
 import { deliveryFee, formatTwd, type ListingQuote } from "@/lib/marketplace-record";
 import { tx, withLang, type Lang } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
@@ -254,7 +255,7 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
                       <MarketplacePhoto src={line.quote.image_url} alt={title} className="h-20 w-20 rounded-xl object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-ink">{title}</p>
-                        <p className="mt-1 text-sm text-ink">{formatTwd(line.quote.price_twd)}</p>
+                        <ConvertedPrice amount={line.quote.price_twd} className="mt-1 block text-sm text-ink" />
                         {available < 1 ? (
                           <p className="mt-2 text-sm text-burgundy">{message(lang, line.quote.status === "active" ? "insufficient_stock" : "listing_not_available")}</p>
                         ) : (
@@ -310,7 +311,8 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
                 {" · "}
                 {tx(lang, { en: "Delivery", zh: "運費" })} {formatTwd(deliveryFee(mode))}
                 {" · "}
-                {tx(lang, { en: "Total", zh: "總計" })} {formatTwd(groupSubtotal + deliveryFee(mode))}
+                {tx(lang, { en: "Total", zh: "總計" })}{" "}
+                <ConvertedPrice amount={groupSubtotal + deliveryFee(mode)} convertedClassName="ml-2 text-sm font-normal text-muted-foreground" />
               </p>
             </article>
           );
@@ -323,7 +325,8 @@ export function MarketplaceCart({ lang }: { lang: Lang }) {
       ) : null}
       {groups.length > 0 ? (
         <p className="mt-4 text-lg text-ink">
-          {tx(lang, { en: "Total", zh: "總計" })} {formatTwd(subtotal + fees)}
+          {tx(lang, { en: "Total", zh: "總計" })}{" "}
+          <ConvertedPrice amount={subtotal + fees} convertedClassName="ml-2 text-base font-normal text-muted-foreground" />
         </p>
       ) : null}
       {signedIn && needsProfile && groups.length > 0 ? (
