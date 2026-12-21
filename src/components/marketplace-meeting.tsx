@@ -3,15 +3,16 @@
 import { MarketplaceForecast } from "@/components/marketplace-forecast";
 import { tx, type Lang } from "@/lib/i18n";
 import { taipeiToday } from "@/lib/marketplace-record";
+import { MapPin, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
 const MarketplaceMap = dynamic(() => import("@/components/marketplace-map").then((mod) => mod.MarketplaceMap), { ssr: false });
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-ink outline-none focus:border-burgundy";
-const primaryButton =
-  "inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 disabled:opacity-60";
+  "mt-2 w-full rounded-2xl border border-[#D5E3E1] bg-white px-3 py-2.5 text-sm text-[#1B2433] outline-none focus-visible:border-[#0F8F86] focus-visible:ring-2 focus-visible:ring-[#0F8F86]/30";
+const findButton =
+  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0F8F86] px-4 text-sm font-semibold text-white transition hover:bg-[#0C7A73] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F86] disabled:opacity-60";
 
 export type ResolvedPlace = { address: string; latitude: number; longitude: number };
 
@@ -67,27 +68,30 @@ export function MarketplaceMeeting({
   }
 
   return (
-    <div className="mt-4 grid gap-3">
-      <label className="block text-sm font-semibold text-ink">
-        {tx(lang, { en: "Meeting address", zh: "面交地址" })}
-        <input
-          className={fieldClass}
-          value={query}
-          maxLength={300}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setPlace(null);
-            onPlace(null);
-          }}
-          placeholder={tx(lang, { en: "Street, campus building, or station", zh: "街道、校園建築或車站" })}
-        />
-      </label>
-      <button type="button" className={primaryButton} disabled={loading || query.trim().length < 3} onClick={() => void lookup({ address: query })}>
-        {loading
-          ? tx(lang, { en: "Looking up the address…", zh: "正在查詢地址…" })
-          : tx(lang, { en: "Find this address", zh: "尋找這個地址" })}
-      </button>
-      <p className="text-sm text-muted-foreground">
+    <div className="mt-4 rounded-3xl bg-[#F4F7FB] p-4 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="block min-w-0 flex-1 text-sm font-semibold text-[#1B2433]">
+          {tx(lang, { en: "Meeting address", zh: "面交地址" })}
+          <input
+            className={fieldClass}
+            value={query}
+            maxLength={300}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPlace(null);
+              onPlace(null);
+            }}
+            placeholder={tx(lang, { en: "Street, campus building, or station", zh: "街道、校園建築或車站" })}
+          />
+        </label>
+        <button type="button" className={findButton} disabled={loading || query.trim().length < 3} onClick={() => void lookup({ address: query })}>
+          <Search className="size-4" aria-hidden="true" />
+          {loading
+            ? tx(lang, { en: "Looking up the address…", zh: "正在查詢地址…" })
+            : tx(lang, { en: "Find this address", zh: "尋找這個地址" })}
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-[#5C6B7A]">
         {tx(lang, {
           en: "Or click the map. The address of the point you click is filled in automatically.",
           zh: "也可以點地圖。點到的位置會自動填入地址。",
@@ -101,19 +105,24 @@ export function MarketplaceMeeting({
         }}
       />
       {error ? (
-        <p className="text-sm text-burgundy" role="alert">
+        <p className="mt-3 text-sm text-[#9F2D2D]" role="alert">
           {error}
         </p>
       ) : null}
-      {place ? <p className="text-sm text-ink">{place.address}</p> : null}
-      <label className="block text-sm font-semibold text-ink">
+      {place ? (
+        <p className="mt-3 flex items-start gap-2 rounded-2xl border border-[#D5E3E1] bg-white px-3 py-3 text-sm text-[#1B2433] shadow-[0_6px_18px_rgba(27,36,51,0.05)]">
+          <MapPin className="mt-0.5 size-4 shrink-0 text-[#E07A3D]" aria-hidden="true" />
+          <span>{place.address}</span>
+        </p>
+      ) : null}
+      <label className="mt-4 block text-sm font-semibold text-[#1B2433]">
         {tx(lang, { en: "Meeting date", zh: "面交日期" })}
         <input className={fieldClass} type="date" min={taipeiToday()} value={date} onChange={(event) => onDate(event.target.value)} />
       </label>
       {place && date ? (
         <MarketplaceForecast lang={lang} latitude={place.latitude} longitude={place.longitude} chosenDate={date} />
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="mt-4 text-sm text-[#5C6B7A]">
           {tx(lang, {
             en: "The forecast appears after the address and the date are both chosen.",
             zh: "地址和日期都選好後，才會顯示天氣預報。",

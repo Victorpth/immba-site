@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDate, tx, type Lang } from "@/lib/i18n";
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, Droplets, RotateCcw, Sun, Wind } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type ForecastDay = {
@@ -24,6 +25,31 @@ function weatherLabel(code: number): { en: string; zh: string } {
   if (code <= 82) return { en: "Rain showers", zh: "陣雨" };
   if (code <= 86) return { en: "Snow showers", zh: "陣雪" };
   return { en: "Thunderstorm", zh: "雷雨" };
+}
+
+function weatherTone(code: number) {
+  if (code === 0) return "bg-[#FFF4D6]";
+  if (code <= 3) return "bg-[#EEF2F6]";
+  if (code <= 48) return "bg-[#EEF2F6]";
+  if (code <= 57) return "bg-[#E5F4F8]";
+  if (code <= 67) return "bg-[#E4EEF8]";
+  if (code <= 77) return "bg-[#EEF2F6]";
+  if (code <= 82) return "bg-[#E4EEF8]";
+  if (code <= 86) return "bg-[#EEF2F6]";
+  return "bg-[#EEEAF8]";
+}
+
+function WeatherIcon({ code }: { code: number }) {
+  const className = "size-10 text-[#1B2433]";
+  if (code === 0) return <Sun className={className} aria-hidden="true" />;
+  if (code <= 3) return <Cloud className={className} aria-hidden="true" />;
+  if (code <= 48) return <CloudFog className={className} aria-hidden="true" />;
+  if (code <= 57) return <CloudDrizzle className={className} aria-hidden="true" />;
+  if (code <= 67) return <CloudRain className={className} aria-hidden="true" />;
+  if (code <= 77) return <CloudSnow className={className} aria-hidden="true" />;
+  if (code <= 82) return <CloudRain className={className} aria-hidden="true" />;
+  if (code <= 86) return <CloudSnow className={className} aria-hidden="true" />;
+  return <CloudLightning className={className} aria-hidden="true" />;
 }
 
 function readDays(body: unknown): ForecastDay[] | null {
@@ -66,6 +92,14 @@ function bestDates(days: ForecastDay[]) {
   const candidates = days.filter((day) => day.rain === lowestRain);
   const lowestWind = Math.min(...candidates.map((day) => day.wind));
   return new Set(candidates.filter((day) => day.wind === lowestWind).map((day) => day.date));
+}
+
+function weekday(lang: Lang, iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-GB", {
+    weekday: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 function taipeiClock(value: Date, lang: Lang) {
@@ -140,56 +174,90 @@ export function MarketplaceForecast({
 
   const best = days ? bestDates(days) : new Set<string>();
   const outside = Boolean(chosenDate && days && !days.some((day) => day.date === chosenDate));
+  const chosen = days?.find((day) => day.date === chosenDate) ?? null;
+  const betterDays = days?.filter((day) => best.has(day.date)) ?? [];
+  const rainyAdvice = Boolean(chosen && chosen.rain >= 60 && !best.has(chosen.date) && betterDays.length);
 
   return (
-    <div className="mt-3 rounded-xl border border-border bg-white p-3">
-      {loading ? <p className="text-sm text-muted-foreground">{tx(lang, { en: "Loading the forecast…", zh: "正在載入天氣預報…" })}</p> : null}
+    <div className="mt-5 rounded-3xl border border-[#D5E3E1] bg-white p-4 shadow-[0_10px_30px_rgba(27,36,51,0.06)] sm:p-5">
+      {loading ? <p className="text-sm text-[#5C6B7A]">{tx(lang, { en: "Loading the forecast…", zh: "正在載入天氣預報…" })}</p> : null}
       {!loading && failed ? (
         <div>
-          <p className="text-sm text-burgundy" role="alert">
+          <p className="text-sm text-[#9F2D2D]" role="alert">
             {tx(lang, { en: "The forecast could not be loaded. You can still place the order.", zh: "天氣預報無法載入。你仍可以下單。" })}
           </p>
           <button
             type="button"
-            className="mt-2 text-sm font-semibold text-ink underline underline-offset-4"
+            className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-[#D5E3E1] bg-white px-3 text-sm font-semibold text-[#1B2433] transition hover:border-[#0F8F86] hover:text-[#0F8F86] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F86]"
             onClick={() => setReload((value) => value + 1)}
           >
+            <RotateCcw className="size-4" aria-hidden="true" />
             {tx(lang, { en: "Retry", zh: "重試" })}
           </button>
         </div>
       ) : null}
       {!loading && days ? (
-        <ul className="grid gap-2">
-          {days.map((day) => (
-            <li
-              key={day.date}
-              className={`rounded-lg px-2 py-2 text-sm text-ink ${day.date === chosenDate || best.has(day.date) ? "bg-cream" : ""}`}
-            >
-              <span className="font-semibold">{formatDate(lang, day.date)}</span>
-              {day.date === chosenDate ? (
-                <span className="ml-2 text-xs font-semibold text-burgundy">{tx(lang, { en: "Chosen day", zh: "所選日期" })}</span>
-              ) : null}
-              {best.has(day.date) ? (
-                <span className="ml-2 text-xs font-semibold text-burgundy">{tx(lang, { en: "Better day", zh: "較適合的日子" })}</span>
-              ) : null}
-              <span className="mt-1 block text-muted-foreground">
-                {tx(lang, weatherLabel(day.weatherCode))}
-                {" · "}
-                {day.tempMin}–{day.tempMax}°C
-                {" · "}
-                {tx(lang, { en: "Rain", zh: "降雨" })} {day.rain}%
-                {" · "}
-                {tx(lang, { en: "Wind", zh: "風速" })} {day.wind} km/h
-              </span>
-            </li>
-          ))}
+        <ul className="flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
+          {days.map((day) => {
+            const isChosen = day.date === chosenDate;
+            const isBetter = best.has(day.date);
+            return (
+              <li
+                key={day.date}
+                className={`min-w-[10.5rem] snap-start rounded-2xl p-3 text-[#1B2433] md:min-w-0 ${weatherTone(day.weatherCode)} ${
+                  isChosen ? "border-2 border-[#0F8F86] shadow-[0_8px_20px_rgba(15,143,134,0.16)]" : "border-2 border-transparent"
+                }`}
+              >
+                <p className="text-xs font-semibold tracking-wide text-[#5C6B7A] uppercase">{weekday(lang, day.date)}</p>
+                <p className="mt-1 text-sm font-semibold">{formatDate(lang, day.date)}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {isBetter ? (
+                    <span className="rounded-full bg-[#E5F6EC] px-2 py-0.5 text-[11px] font-semibold text-[#1F7A45]">
+                      {tx(lang, { en: "Better day", zh: "較適合的日子" })}
+                    </span>
+                  ) : null}
+                  {isChosen ? (
+                    <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-[#0F8F86]">
+                      {tx(lang, { en: "Chosen day", zh: "所選日期" })}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-3">
+                  <WeatherIcon code={day.weatherCode} />
+                  <p className="mt-1 text-xs text-[#5C6B7A]">{tx(lang, weatherLabel(day.weatherCode))}</p>
+                </div>
+                <p className="mt-3 text-3xl font-semibold tracking-tight">{day.tempMax}°</p>
+                <p className="text-sm text-[#5C6B7A]">{day.tempMin}°</p>
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-[#1B2433]">
+                  <Droplets className="size-3.5 text-[#0F8F86]" aria-hidden="true" />
+                  {tx(lang, { en: "Rain", zh: "降雨" })} {day.rain}%
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#1B2433]">
+                  <Wind className="size-3.5 text-[#5C6B7A]" aria-hidden="true" />
+                  {tx(lang, { en: "Wind", zh: "風速" })} {day.wind} km/h
+                </p>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
+      {rainyAdvice && chosen ? (
+        <p className="mt-3 rounded-2xl bg-[#FFF4EC] px-3 py-2 text-sm text-[#1B2433]">
+          {tx(lang, {
+            en: `The chosen day looks rainy. ${betterDays.length === 1 ? "A better day is" : "Better days are"} ${betterDays
+              .map((day) => `${formatDate(lang, day.date)} (rain ${day.rain}%, wind ${day.wind} km/h)`)
+              .join(", ")}.`,
+            zh: `所選日期降雨機率偏高。較適合的日子是${betterDays
+              .map((day) => `${formatDate(lang, day.date)}（降雨 ${day.rain}%，風速 ${day.wind} km/h）`)
+              .join("、")}。`,
+          })}
+        </p>
+      ) : null}
       {outside ? (
-        <p className="mt-2 text-sm text-ink">{tx(lang, { en: "Weather is not available yet.", zh: "天氣預報尚未提供。" })}</p>
+        <p className="mt-3 text-sm text-[#1B2433]">{tx(lang, { en: "Weather is not available yet.", zh: "天氣預報尚未提供。" })}</p>
       ) : null}
       {fetchedAt ? (
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-3 text-xs text-[#5C6B7A]">
           {tx(lang, { en: "Last updated", zh: "上次更新" })} {taipeiClock(fetchedAt, lang)}
           {" · "}
           {tx(lang, { en: "Source: Open-Meteo", zh: "資料來源：Open-Meteo" })}

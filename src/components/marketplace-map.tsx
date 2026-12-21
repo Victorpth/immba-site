@@ -8,9 +8,9 @@ const campus: L.LatLngExpression = [25.0359, 121.4325];
 
 const pin = L.divIcon({
   className: "",
-  html: '<span style="display:block;width:16px;height:16px;border-radius:999px;background:#6e243c;border:2px solid #fff;box-shadow:0 0 0 1px #6e243c"></span>',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  html: '<span style="display:block;width:22px;height:22px;border-radius:999px;background:#E07A3D;border:3px solid #fff;box-shadow:0 2px 8px rgba(27,36,51,.35)"></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
 });
 
 export function MarketplaceMap({
@@ -57,5 +57,10 @@ export function MarketplaceMap({
     map.setView(point, Math.max(map.getZoom(), 16));
   }, [latitude, longitude]);
 
-  return <div ref={node} className="relative z-0 mt-2 h-64 w-full overflow-hidden rounded-xl border border-border" />;
+  return (
+    <div
+      ref={node}
+      className="relative z-0 mt-3 h-[22rem] w-full overflow-hidden rounded-3xl border border-[#D5E3E1] shadow-[0_10px_30px_rgba(27,36,51,0.08)]"
+    />
+  );
 }
